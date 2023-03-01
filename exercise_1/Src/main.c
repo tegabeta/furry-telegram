@@ -23,10 +23,12 @@
 #endif
 
 extern void assembly_function ();
+extern void task_a ();
 
 int main(void)
 {
-	assembly ();
+	assembly_function ();
+	task_a ();
     /* Loop forever */
 	for(;;);
 }
