@@ -10,6 +10,7 @@
 
 
 **Exercise 1:**
+
 _Roles:_
 - Angus McLean • base function coding
 - Joshua Novick • code assistance
@@ -18,7 +19,10 @@ _Roles:_
 _Description:_
 
 
+
+
 **Exercise 2:**
+
 _Roles:_
 - Angus McLean • base function coding
 - Joshua Novick • code assistance
