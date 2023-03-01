@@ -22,8 +22,11 @@
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
 
+extern void assembly_function ();
+
 int main(void)
 {
+	assembly ();
     /* Loop forever */
 	for(;;);
 }
