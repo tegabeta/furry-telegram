@@ -1,6 +1,6 @@
 # furry-telegram
 
-**furry-telegram • Group 4 **
+**furry-telegram • Group 4**
 
 **Group Members:**
 
