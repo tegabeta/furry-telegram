@@ -22,6 +22,7 @@ task_a :
 	BNE task_a     		@ If not alphabetical, restart loop (next char)
 
 	ORR R1,0b00100000 	@ Set 3rd MSB to 1; set lower-case
+	@AND R1,0b11011111 	@ Set 3rd MSB to 0; set upper-case
 
 	B task_a			@ Restart for next char
 
