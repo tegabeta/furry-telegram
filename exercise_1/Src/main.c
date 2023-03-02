@@ -27,7 +27,6 @@ extern void task_a ();
 
 int main(void)
 {
-	assembly_function ();
 	task_a ();
     /* Loop forever */
 	for(;;);
