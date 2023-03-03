@@ -28,9 +28,9 @@ extern void task_c ();
 
 int main(void)
 {
-	task_a ();
+//	task_a ();
 //	task_b ();
-//	task_c ();
+	task_c ();
     /* Loop forever */
 	for(;;);
 }

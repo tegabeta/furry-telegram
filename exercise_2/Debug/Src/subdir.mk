@@ -5,7 +5,9 @@
 
 # Add inputs and outputs from these tool invocations to the build variables 
 S_SRCS += \
-../Src/task_a.s 
+../Src/task_a.s \
+../Src/task_b.s \
+../Src/task_c.s 
 
 C_SRCS += \
 ../Src/main.c \
@@ -16,10 +18,14 @@ OBJS += \
 ./Src/main.o \
 ./Src/syscalls.o \
 ./Src/sysmem.o \
-./Src/task_a.o 
+./Src/task_a.o \
+./Src/task_b.o \
+./Src/task_c.o 
 
 S_DEPS += \
-./Src/task_a.d 
+./Src/task_a.d \
+./Src/task_b.d \
+./Src/task_c.d 
 
 C_DEPS += \
 ./Src/main.d \
@@ -36,7 +42,7 @@ Src/%.o: ../Src/%.s Src/subdir.mk
 clean: clean-Src
 
 clean-Src:
-	-$(RM) ./Src/main.d ./Src/main.o ./Src/main.su ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su ./Src/task_a.d ./Src/task_a.o
+	-$(RM) ./Src/main.d ./Src/main.o ./Src/main.su ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su ./Src/task_a.d ./Src/task_a.o ./Src/task_b.d ./Src/task_b.o ./Src/task_c.d ./Src/task_c.o
 
 .PHONY: clean-Src
 
