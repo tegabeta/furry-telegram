@@ -79,9 +79,9 @@ Disassembly of section .text:
  80001d0:	080002b8 	.word	0x080002b8
 
 080001d4 <task_a>:
-@ define code
+string: .asciz "what"
 
-
+.text
 
 task_a :
 	LDR R0,=string     	@ Load string pointer into R0
@@ -90,12 +90,12 @@ task_a :
 080001d6 <loop>:
 
 loop :
-	LDRB R1,[R0],#1  	@ Load value point to by R0 into R1 then increment pointer
+	LDRB R1,[R0],#1  	@ Load value pointed to by R0 into R1 then increment pointer
  80001d6:	f810 1b01 	ldrb.w	r1, [r0], #1
 
 	CMP R1,0x00    		@ Check if null terminator reached
  80001da:	2900      	cmp	r1, #0
-	BEQ done       		@ If null terminator reached, end program.
+	BEQ done       		@ If null terminator reached, end program
  80001dc:	d015      	beq.n	800020a <done>
 
 	BL char_is_alpha  	@ Check char in R1 is alphabetical, EQ=1 if yes
@@ -103,29 +103,29 @@ loop :
 	BNE loop     		@ If not alphabetical, restart loop (next char)
  80001e2:	d1f8      	bne.n	80001d6 <loop>
 
-	@ORR R1,0b00100000 	@ Set 3rd MSB to 1; set lower-case 0x20FFFFFF
+	@ORR R1,0b00100000 	@ Set 3rd MSB to 1; set lower-case
 	AND R1,0b11011111	@ Set 3rd MSB to 0; set upper-case
  80001e4:	f001 01df 	and.w	r1, r1, #223	; 0xdf
 	STRB R1,[R0,#-1]	@ Load char back into array
  80001e8:	f800 1c01 	strb.w	r1, [r0, #-1]
 
-	B loop				@ Restart for next char
+	B loop				@ Restart loop (next char)
  80001ec:	e7f3      	b.n	80001d6 <loop>
 
 080001ee <char_is_alpha>:
 
-char_is_alpha : 		@ Set EQ=1 if R1 alphabetical
+char_is_alpha : 		@ Sets EQ=1 if R1 alphabetical
 	CMP R1,#96  		@ Check R1 >= a
  80001ee:	2960      	cmp	r1, #96	; 0x60
-	BMI check_uppercase @ Case R1 < a -> set NE
+	BMI check_uppercase @ Case R1 < a -> not lowercase, check if uppercase
  80001f0:	d403      	bmi.n	80001fa <check_uppercase>
 
 	CMP R1,#123 		@ Check R1 <= z
  80001f2:	297b      	cmp	r1, #123	; 0x7b
-	BPL check_uppercase @ Case R1 > z -> set NE
+	BPL check_uppercase @ Case R1 > z -> not lowercase, check if uppercase
  80001f4:	d501      	bpl.n	80001fa <check_uppercase>
 
-	CMP R1,R1			@ Passed both lowercase checks, set EQ and return
+	CMP R1,R1			@ Passed lowercase checks, set EQ=1 and return
  80001f6:	4289      	cmp	r1, r1
 	BX LR
  80001f8:	4770      	bx	lr
@@ -136,15 +136,15 @@ check_uppercase :
 
 	CMP R1,#64  		@ Check R1 >= A
  80001fa:	2940      	cmp	r1, #64	; 0x40
-	BMI not_alpha		@ Case R1 < A -> set NE
+	BMI not_alpha		@ Case R1 < A -> not lowercae or uppcase, set NE=1
  80001fc:	d403      	bmi.n	8000206 <not_alpha>
 
 	CMP R1,#91  		@ Check R1 <= Z
  80001fe:	295b      	cmp	r1, #91	; 0x5b
-	BPL not_alpha 		@ Case R1 > Z -> set NE
+	BPL not_alpha 		@ Case R1 > Z -> not lowercae or uppcase, set NE=1
  8000200:	d501      	bpl.n	8000206 <not_alpha>
 
-	CMP R1,R1			@ Passed both uppercase checks, set EQ and return
+	CMP R1,R1			@ Passed uppercase checks, set EQ=1 and return
  8000202:	4289      	cmp	r1, r1
 	BX LR
  8000204:	4770      	bx	lr
@@ -152,7 +152,7 @@ check_uppercase :
 08000206 <not_alpha>:
 
 not_alpha :
-	CMP R0,R1			@ Case not alphabetical, always sets NE cannot be equal as R0 references R1
+	CMP R0,R1			@ Case not alphabetical set NE=1, always sets NE cannot be equal as R0 references R1
  8000206:	4288      	cmp	r0, r1
   	BX LR
  8000208:	4770      	bx	lr

@@ -4,14 +4,10 @@
 .global task_a
 
 .data
-@ define variables
 
-string: .asciz "what"
+string: .asciz "HeLlO wOrLd!"
 
 .text
-@ define code
-
-
 
 task_a :
 	LDR R0,=string     	@ Load string pointer into R0
