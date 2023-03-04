@@ -1,0 +1,16 @@
+!SESSION 2023-03-05 08:22:26.857 -----------------------------------------------
+eclipse.buildId=Version 1.11.2
+java.version=11.0.16
+java.vendor=Eclipse Adoptium
+BootLoader constants: OS=macosx, ARCH=x86_64, WS=cocoa, NL=en_AU
+Framework arguments:  -keyring /Users/joshuanovick/.eclipse_keyring
+Command-line arguments:  -os macosx -ws cocoa -arch x86_64 -keyring /Users/joshuanovick/.eclipse_keyring
+
+!ENTRY com.st.stm32cube.ide.mcu.informationcenter 1 1 2023-03-05 08:22:40.058
+!MESSAGE Log4j initialized with config file /Users/joshuanovick/Desktop/Uni/MTRX2700/furry-telegram/.metadata/.log4j.xml
+
+!ENTRY com.st.stm32cube.ide.mcu.ide 1 1 2023-03-05 08:22:45.457
+!MESSAGE Started RMI Server, listening on port 41337
+
+!ENTRY org.eclipse.cdt.core 1 0 2023-03-05 08:23:14.299
+!MESSAGE Indexed 'exercise_1' (3 sources, 53 headers) in 1.32 sec: 1,952 declarations; 2,833 references; 0 unresolved inclusions; 2 syntax errors; 2 unresolved names (0.042%)

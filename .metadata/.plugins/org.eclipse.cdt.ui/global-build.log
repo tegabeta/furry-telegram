@@ -1,0 +1,46 @@
+09:33:22 **** Incremental Build of configuration Debug for project exercise_1 ****
+make -j3 all 
+arm-none-eabi-gcc -mcpu=cortex-m4 -g3 -DDEBUG -c -x assembler-with-cpp -MMD -MP -MF"Src/task_b.d" -MT"Src/task_b.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Src/task_b.o" "../Src/task_b.s"
+arm-none-eabi-gcc -o "exercise_1.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/joshuanovick/Desktop/Uni/MTRX2700/furry-telegram/exercise_1/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="exercise_1.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: exercise_1.elf
+ 
+arm-none-eabi-size   exercise_1.elf 
+arm-none-eabi-objdump -h -S  exercise_1.elf  > "exercise_1.list"
+   text	   data	    bss	    dec	    hex	filename
+    756	     20	   1564	   2340	    924	exercise_1.elf
+Finished building: default.size.stdout
+ 
+Finished building: exercise_1.list
+ 
+09:33:27 **** Incremental Build of configuration Debug for project exercise_1 ****
+make -j3 all 
+arm-none-eabi-size   exercise_1.elf 
+   text	   data	    bss	    dec	    hex	filename
+    756	     20	   1564	   2340	    924	exercise_1.elf
+Finished building: default.size.stdout
+ 
+09:36:25 **** Incremental Build of configuration Debug for project exercise_1 ****
+make -j3 all 
+arm-none-eabi-gcc "../Src/main.c" -mcpu=cortex-m4 -std=gnu11 -g3 -DDEBUG -DSTM32F303VCTx -DSTM32 -DSTM32F3 -DSTM32F3DISCOVERY -c -I../Inc -O0 -ffunction-sections -fdata-sections -Wall -fstack-usage -MMD -MP -MF"Src/main.d" -MT"Src/main.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Src/main.o"
+arm-none-eabi-gcc -mcpu=cortex-m4 -g3 -DDEBUG -c -x assembler-with-cpp -MMD -MP -MF"Src/task_b.d" -MT"Src/task_b.o" --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -o "Src/task_b.o" "../Src/task_b.s"
+../Src/main.c:22:4: warning: #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use." [-Wcpp]
+   22 |   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
+      |    ^~~~~~~
+arm-none-eabi-gcc -o "exercise_1.elf" @"objects.list"   -mcpu=cortex-m4 -T"/Users/joshuanovick/Desktop/Uni/MTRX2700/furry-telegram/exercise_1/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="exercise_1.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+Finished building target: exercise_1.elf
+ 
+arm-none-eabi-size   exercise_1.elf 
+arm-none-eabi-objdump -h -S  exercise_1.elf  > "exercise_1.list"
+   text	   data	    bss	    dec	    hex	filename
+    720	     24	   1568	   2312	    908	exercise_1.elf
+Finished building: default.size.stdout
+ 
+Finished building: exercise_1.list
+ 
+09:37:10 **** Incremental Build of configuration Debug for project exercise_1 ****
+make -j3 all 
+arm-none-eabi-size   exercise_1.elf 
+   text	   data	    bss	    dec	    hex	filename
+    720	     24	   1568	   2312	    908	exercise_1.elf
+Finished building: default.size.stdout
+ 
