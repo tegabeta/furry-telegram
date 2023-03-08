@@ -16,7 +16,13 @@
 .equ AFRH,0x24				@ GPIO alternative function high register offset
 
 .equ USART,0x40004C00		@
+.equ CR1,0x00				@ Control register 1 offset
 .equ BRR,0x0c				@ Baud rate register offset
+.equ UART_UE, 0				@ Enable bit for the entire UART
+.equ UART_RE, 2				@ Enable bit for receiving
+.equ UART_TE, 3				@ Enable bit for transmitting
+
+.equ BAUD_VAL,8000
 
 .text
 
@@ -31,6 +37,10 @@
 @9. Enable USART - USART (0x40004C00), CR1 (0x00), bit 0 to 1
 
 task_a :
+	BL setup
+
+
+setup :
 	@ Set GPIOC alternative function
 	LDR R0,=GPIOC
 	MOV R1,0x55				@ Create mask for alternate function (1010)
@@ -60,3 +70,15 @@ task_a :
 	STR R1,[R0,MODER]		@ Store mask to mode register
 
 	@ Set Baud rate
+	LDR R0,=USART			@ Set base address of the "UART4 setup" register
+	LDR R1,=BAUD_VAL		@ Load manually calculated value
+	STRH R1,[R0,#BRR] 		@ Store value in low half-word
+
+	@ Set USART control register 1 enable bits
+	LDR R0,=USART
+	LDR R1,[R0,#CR1] 		@ Load current value from the control register 1
+	ORR R1, 1 << UART_TE | 1 << UART_RE | 1 << UART_UE @ Apply bitmask for enable bits listed to stored value
+	STR R1,[R0,#CR1] 		@ Store masked value back in control register 1
+
+	BX LR
+
