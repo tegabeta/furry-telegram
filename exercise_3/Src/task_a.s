@@ -1,0 +1,62 @@
+.syntax unified
+.thumb
+
+.global task_a
+
+.data
+
+.equ RCC,0x40021000			@ Resetting and clocks control register base address
+.equ AHBENR,0x14			@ Port clock enable register offset
+.equ APB1ENR,0x1C			@ Enable peripheral clocks register offset
+
+.equ GPIOC,0x48000800		@ GPIO port E register base address
+.equ MODER,0x00				@ GPIO port mode register offset
+.equ OSPEEDR,0x08			@ GPIO output speed register offset
+.equ ODR,0x14				@ GPIO port output data register offset
+.equ AFRH,0x24				@ GPIO alternative function high register offset
+
+.equ USART,0x40004C00		@
+.equ BRR,0x0c				@ Baud rate register offset
+
+.text
+
+@1. Set alternative function - GPIOx, AFRH (0x24) to 0101
+@2. Enable GPIO port clock - RCC (0x40021000), AHEBNR (0x14), bit 17/18/…/21 to 1
+@3. Enable GPIO port high speed - GPIOx, OSPEEDR (0x08) to 11
+@4. Enable peripheral clock register - RCC (0x40021000), APB1ENR (0x1C), bit 19, to 1
+@5. Set pin to alternative function mode - GPIOx, MODER (0x00) to 10
+@6. Set Baud rate - USART (0x40004C00), BRR (0x0c) to:
+@7. Set USART control register 1 (CR1) - USART (0x40004C00), CR1 (0x00), bits 15-0:
+@8. Enable transmit and receive -  USART (0x40004C00), CR1 (0x00), bits 2 and 3 to 1
+@9. Enable USART - USART (0x40004C00), CR1 (0x00), bit 0 to 1
+
+task_a :
+	@ Set GPIOC alternative function
+	LDR R0,=GPIOC
+	MOV R1,0x55				@ Create mask for alternate function (1010)
+	STRB R1,[R0,AFRH + 1]	@ Store mask to bits 20-23 (PC10-11)
+
+	@ Enable GPIOC clock
+	LDR R0,=RCC
+	LDR R1,[R0,#AHBENR]		@ Load current value of	GPIOE_ABHENR
+	MOV R2,1<<19			@ Create mask to enable GPIOE (bit 21)
+	ORR R1,R2				@ Apply mask to stored GPIOE_ABHENR value
+	STR R1,[R0,#AHBENR]		@ Store masked value into GPIOE_ABHENR
+
+	@ Enable GPIO port high speed
+	LDR R0,=GPIOC
+	LDR R1,=0x00F00000 		@ Create mask for high speed on bits (1111)
+	STR R1,[R0,OSPEEDR]		@ Store mask to bits 20-23 (PC10-11)
+
+	@ Enable peripheral clock register
+	LDR R0, =RCC
+	LDR R1, [R0, #APB1ENR] 	@ Load the original value from register
+	ORR R1, 1 << 19  		@ Apply the bitmask to bit 19 (UART4EN enable)
+	STR R1, [R0, #APB1ENR] 	@ Store masked value into enable peripheral clocks register
+
+	@ Set PC10-11 to alternative function mode (10)
+	LDR R0,=GPIOC
+	LDR R1,=0x00A00000		@ Mask for pins PC10 and PC11 alternate function mode
+	STR R1,[R0,MODER]		@ Store mask to mode register
+
+	@ Set Baud rate
