@@ -8,14 +8,17 @@
 .equ RCC,		0x40021000		@ Resetting and clocks control register base address
 .equ AHBENR,	0x14			@ Port clock enable register offset
 .equ APB1ENR,	0x1C			@ Enable peripheral clocks register offset
+.equ UART5_EN, 	20
 
 .equ GPIOC,		0x48000800		@ GPIO port E register base address
+.equ GPIOD,		0x48000C00		@ GPIO port E register base address
 .equ MODER,		0x00			@ GPIO port mode register offset
 .equ OSPEEDR,	0x08			@ GPIO output speed register offset
 .equ ODR,		0x14			@ GPIO port output data register offset
+.equ AFRL,		0x20			@ GPIO alternative function high register offset
 .equ AFRH,		0x24			@ GPIO alternative function high register offset
 
-.equ USART,		0x40004C00		@
+.equ UART5,		0x40005000 		@ UART5 peripheral register base address
 .equ CR1,		0x00			@ Control register 1 offset
 .equ BRR,		0x0C			@ Baud rate register offset
 .equ ISR,		0x1C 			@ Input status register offset
@@ -23,6 +26,7 @@
 .equ UART_UE,	0				@ Enable bit for the entire UART
 .equ UART_RE,	2				@ Enable bit for receiving
 .equ UART_TE,	3				@ Enable bit for transmitting
+.equ UART_TXE,	7				@ Byte read for read flag bit
 
 .equ BAUD_VAL,0x1F40			@ Manually calculated value to set baud rate of 1000
 
@@ -44,83 +48,82 @@ tx_len: .byte 8
 
 task_a :
 	BL setup
-	BL spam
+	BL load_tx
 
 setup :
-	@ Set GPIOC alternative function
+	@ Set GPIO alternative functions
+	MOV R1,0x05				@ Create mask for alternate function (1010)
 	LDR R0,=GPIOC
-	MOV R1,0x55				@ Create mask for alternate function (1010)
-	STRB R1,[R0,AFRH + 1]	@ Store mask to bits 20-23 (PC10-11)
+	STRB R1,[R0,AFRH + 2]	@ Store mask to bits 24-25 (PC12)
+	LDR R0,=GPIOD
+	STRB R1,[R0,AFRL + 1]	@ Store mask to bits 4-5 (PD2)
 
-	@ Enable GPIOC clock
+	@ Enable GPIO clocks
 	LDR R0,=RCC
-	LDR R1,[R0,#AHBENR]		@ Load current value of	GPIOE_ABHENR
-	MOV R2,1<<19			@ Create mask to enable GPIOE (bit 21)
-	ORR R1,R2				@ Apply mask to stored GPIOE_ABHENR value
-	STR R1,[R0,#AHBENR]		@ Store masked value into GPIOE_ABHENR
+	LDR R1,[R0,#AHBENR]		@ Load current value of	GPIOD_ABHENR
+	MOV R2,1<<19|1<<20		@ Create mask to enable GPIOC and GPIOD (bits 19-20)
+	ORR R1,R2				@ Apply mask to stored GPIOD_ABHENR value
+	STR R1,[R0,#AHBENR]		@ Store masked value into GPIOD_ABHENR
 
-	@ Enable GPIO port high speed
+	@ Enable GPIO port high speeds
+	LDR R1,=0x03000000		@ Create mask for high speed on PC12
 	LDR R0,=GPIOC
-	LDR R1,=0x00F00000 		@ Create mask for high speed on bits (1111)
-	STR R1,[R0,OSPEEDR]		@ Store mask to bits 20-23 (PC10-11)
+	STR R1,[R0,OSPEEDR]		@ Store mask to bits 24-25 (PC12: UART5_TX)
+	LDR R1,=0x00000300		@ Create mask for high speed on PD2
+	LDR R0,=GPIOD
+	STR R1,[R0,OSPEEDR]		@ Store mask to bits 4-5 (PD2: UART5_RX)
 
 	@ Enable peripheral clock register
 	LDR R0, =RCC
 	LDR R1, [R0, #APB1ENR] 	@ Load the original value from register
-	ORR R1, 1 << 19  		@ Apply the bitmask to bit 19 (UART4EN enable)
+	ORR R1, 1 << UART5_EN		@ Apply the bitmask to bit 19 (UART4EN enable)
 	STR R1, [R0, #APB1ENR] 	@ Store masked value into enable peripheral clocks register
 
-	@ Set PC10-11 to alternative function mode (10)
+	@ Set PC12 and PD2 to alternative function mode (10)
 	LDR R0,=GPIOC
-	LDR R1,=0x00A00000		@ Mask for pins PC10 and PC11 alternate function mode
+	LDR R1,=0x02000000		@ Mask for PC12 alternate function mode
+	STR R1,[R0,MODER]		@ Store mask to mode register
+	LDR R0,=GPIOD
+	LDR R1,=0x00000020		@ Mask for PD2 alternate function mode
 	STR R1,[R0,MODER]		@ Store mask to mode register
 
 	@ Set Baud rate
-	LDR R0,=USART			@ Set base address of the "UART4 setup" register
+	LDR R0,=UART5			@ Set base address of the "UART4 setup" register
 	LDR R1,=BAUD_VAL		@ Load manually calculated value
 	STRH R1,[R0,#BRR] 		@ Store value in low half-word
 
 	@ Set USART control register 1 enable bits
-	LDR R0,=USART
 	LDR R1,[R0,#CR1] 		@ Load current value from the control register 1
 	ORR R1, 1 << UART_TE | 1 << UART_RE | 1 << UART_UE @ Apply bitmask for enable bits listed to stored value
 	STR R1,[R0,#CR1] 		@ Store masked value back in control register 1
 
 	BX LR
 
+load_tx:
+	LDR R3,=tx_str			@ Load pointer to first char in string
+	LDR R4,=tx_len			@ Load pointer to string length
+	LDR R4,[R4]				@ Load value of string length
+	BL transmit				@ Transmit string
+	BL delay				@ Pause before repeating message (to accomplish 1000 Hz)
+	B load_tx				@ Loop transmission
+
 transmit:
-	LDR R3,=tx_str
-	LDR R4,=tx_len
-	LDR R4,[R4]
+	LDR R1,[R0,ISR] 		@ Load current UART4 status
+	ANDS R1,1 << UART_TXE 	@ Bitmask byte ready flag bit
+	BEQ transmit 			@ Wait until byte ready to read flag raised
 
-tx_uart:
+	LDRB R5,[R3],#1			@ Load next byte of string and increment pointer
+	STRB R5,[R0,TDR]		@ Store byte in transmit data register
+	SUBS R4, #1				@ Decrement transmission length (remaining)
 
-	LDR R1, [R0, USART_ISR] @ load the status of the UART4
-	ANDS R1, 1 << UART_TXE @ 'AND' the current status with the bit mask that we are interested in
-							  @ NOTE, the ANDS is used so that if the result is '0' the z register flag is set
+	BGT transmit			@ If transmission length >0, transmit next character
+	BX LR 					@ Else, return to main loop
 
-	BEQ tx_uart @ loop back to check status again if the flag indicates there is no byte waiting
-
-	LDRB R5,[R3],#1
-
-	STRB R5, [R0, USART_TDR]
-
-	SUBS R4, #1
-	BGT tx_uart
-
-	BL delay_loop
-
-	B tx_loop
-
+delay:
+	LDR R6, =0x1F40			@ Set delay counter (8000)
 
 delay_loop:
-	LDR R9, =0xfffff
-
-delay_inner:
-
-	SUBS R9, #1
-	BGT delay_inner
-	BX LR @ return from function call
-
-transmit :
+	SUBS R6,#1				@ Decrement delay counter
+	BGT delay_loop			@ While delay counter >0, go to decrement
+	BX LR 					@ Else, return
 
