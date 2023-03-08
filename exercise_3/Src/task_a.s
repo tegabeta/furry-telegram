@@ -5,24 +5,30 @@
 
 .data
 
-.equ RCC,0x40021000			@ Resetting and clocks control register base address
-.equ AHBENR,0x14			@ Port clock enable register offset
-.equ APB1ENR,0x1C			@ Enable peripheral clocks register offset
+.equ RCC,		0x40021000		@ Resetting and clocks control register base address
+.equ AHBENR,	0x14			@ Port clock enable register offset
+.equ APB1ENR,	0x1C			@ Enable peripheral clocks register offset
 
-.equ GPIOC,0x48000800		@ GPIO port E register base address
-.equ MODER,0x00				@ GPIO port mode register offset
-.equ OSPEEDR,0x08			@ GPIO output speed register offset
-.equ ODR,0x14				@ GPIO port output data register offset
-.equ AFRH,0x24				@ GPIO alternative function high register offset
+.equ GPIOC,		0x48000800		@ GPIO port E register base address
+.equ MODER,		0x00			@ GPIO port mode register offset
+.equ OSPEEDR,	0x08			@ GPIO output speed register offset
+.equ ODR,		0x14			@ GPIO port output data register offset
+.equ AFRH,		0x24			@ GPIO alternative function high register offset
 
-.equ USART,0x40004C00		@
-.equ CR1,0x00				@ Control register 1 offset
-.equ BRR,0x0c				@ Baud rate register offset
-.equ UART_UE, 0				@ Enable bit for the entire UART
-.equ UART_RE, 2				@ Enable bit for receiving
-.equ UART_TE, 3				@ Enable bit for transmitting
+.equ USART,		0x40004C00		@
+.equ CR1,		0x00			@ Control register 1 offset
+.equ BRR,		0x0C			@ Baud rate register offset
+.equ ISR,		0x1C 			@ Input status register offset
+.equ TDR, 		0x28			@ Transmit data register offset
+.equ UART_UE,	0				@ Enable bit for the entire UART
+.equ UART_RE,	2				@ Enable bit for receiving
+.equ UART_TE,	3				@ Enable bit for transmitting
 
-.equ BAUD_VAL,8000
+.equ BAUD_VAL,0x1F40			@ Manually calculated value to set baud rate of 1000
+
+.align
+tx_str: .asciz "whatWHAT"
+tx_len: .byte 8
 
 .text
 
@@ -38,7 +44,7 @@
 
 task_a :
 	BL setup
-
+	BL spam
 
 setup :
 	@ Set GPIOC alternative function
@@ -81,4 +87,40 @@ setup :
 	STR R1,[R0,#CR1] 		@ Store masked value back in control register 1
 
 	BX LR
+
+transmit:
+	LDR R3,=tx_str
+	LDR R4,=tx_len
+	LDR R4,[R4]
+
+tx_uart:
+
+	LDR R1, [R0, USART_ISR] @ load the status of the UART4
+	ANDS R1, 1 << UART_TXE @ 'AND' the current status with the bit mask that we are interested in
+							  @ NOTE, the ANDS is used so that if the result is '0' the z register flag is set
+
+	BEQ tx_uart @ loop back to check status again if the flag indicates there is no byte waiting
+
+	LDRB R5,[R3],#1
+
+	STRB R5, [R0, USART_TDR]
+
+	SUBS R4, #1
+	BGT tx_uart
+
+	BL delay_loop
+
+	B tx_loop
+
+
+delay_loop:
+	LDR R9, =0xfffff
+
+delay_inner:
+
+	SUBS R9, #1
+	BGT delay_inner
+	BX LR @ return from function call
+
+transmit :
 
