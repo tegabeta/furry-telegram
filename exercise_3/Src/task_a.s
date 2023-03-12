@@ -118,7 +118,12 @@ transmit:
 	SUBS R4, #1				@ Decrement transmission length (remaining)
 
 	BGT transmit			@ If transmission length >0, transmit next character
-	BX LR 					@ Else, return to main loop
+
+	@ Part C
+	LDRB R5,=0x00			@ Message transmitted, now send null. Load null terminator
+	STRB R5,[R0,TDR]		@ Store byte in transmit data register
+
+	BX LR 					@ Return to tranmission loop
 
 delay:
 	LDR R6, =0x1F40			@ Set delay counter (8000)

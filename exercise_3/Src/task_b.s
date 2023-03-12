@@ -36,6 +36,9 @@
 .equ UART_UE, 0				@ Enable bit for the entire UART
 .equ UART_RE, 2				@ Enable bit for receiving
 .equ UART_TE, 3				@ Enable bit for transmitting
+.equ USART_CMIE,14			@ Character match interrupt enable bit
+.equ USART_CMF,	17			@ Character match flag bit
+.equ USART_CMCF,17			@ Character match flag clear bit
 
 .equ BAUD_VAL,8000
 
@@ -69,16 +72,22 @@ load_rx:
 
 rx_loop:
 
-	LDR R0, =UART5 				@ the base address for the register to set up UART4
+	LDR R0, =UART5
 
 	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
 	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
 
-	LDR R1, [R0, USART_ISR] 	@ Load the status of the UART4
+	LDR R1, [R0, USART_ISR] 	@ Load UART5 interrupt status
 	TST R1, 1 << UART_ORE | 1 << UART_FE	@ Test for frame error or overrun error
 	BNE clear_errors			@ If either error triggered, go to clear
 
 	LDRB R3, [R0, USART_RDR]	@ Load the lowest byte from read data register
+
+	@ Part C
+	LDR R1, [R0, USART_ISR] 	@ Load UART5 interrupt status
+	TST R5, 1 << USART_CMF		@ Test for character match flag (null char)
+	BNE stop_rx					@ End if null char matched
+
 	STRB R3, [R6, R8] 			@ Store the read value into the next unused byte
 	ADD R8, #1					@ Increment to update where next read is stored
 
@@ -144,7 +153,10 @@ setup:
 
 	@ Set USART control register 1 enable bits
 	LDR R1,[R0,#CR1] 			@ Load current value from the control register 1
-	ORR R1, 1 << UART_TE | 1 << UART_RE | 1 << UART_UE @ Apply bitmask for enable bits listed to stored value
+	ORR R1, 1 << UART_TE | 1 << UART_RE | 1 << UART_UE 	@ Apply bitmask for enable bits listed to stored value
+	ORR R1, 1 << USART_CMIE 	@ Apply bitmask for enable bits listed to stored value
 	STR R1,[R0,#CR1] 			@ Store masked value back in control register 1
 
 	BX LR
+
+stop_rx:

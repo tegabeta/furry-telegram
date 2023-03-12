@@ -24,14 +24,12 @@
 
 extern void task_a ();
 extern void task_b ();
-extern void task_c ();
 extern void task_d ();
 
 int main(void)
 {
 	task_a ();
 //	task_b ();
-//	task_c ();
 //	task_d ();
     /* Loop forever */
 	for(;;);

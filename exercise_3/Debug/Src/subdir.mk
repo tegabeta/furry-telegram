@@ -7,7 +7,6 @@
 S_SRCS += \
 ../Src/task_a.s \
 ../Src/task_b.s \
-../Src/task_c.s \
 ../Src/task_d.s 
 
 C_SRCS += \
@@ -21,13 +20,11 @@ OBJS += \
 ./Src/sysmem.o \
 ./Src/task_a.o \
 ./Src/task_b.o \
-./Src/task_c.o \
 ./Src/task_d.o 
 
 S_DEPS += \
 ./Src/task_a.d \
 ./Src/task_b.d \
-./Src/task_c.d \
 ./Src/task_d.d 
 
 C_DEPS += \
@@ -45,7 +42,7 @@ Src/%.o: ../Src/%.s Src/subdir.mk
 clean: clean-Src
 
 clean-Src:
-	-$(RM) ./Src/main.d ./Src/main.o ./Src/main.su ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su ./Src/task_a.d ./Src/task_a.o ./Src/task_b.d ./Src/task_b.o ./Src/task_c.d ./Src/task_c.o ./Src/task_d.d ./Src/task_d.o
+	-$(RM) ./Src/main.d ./Src/main.o ./Src/main.su ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su ./Src/task_a.d ./Src/task_a.o ./Src/task_b.d ./Src/task_b.o ./Src/task_d.d ./Src/task_d.o
 
 .PHONY: clean-Src
 

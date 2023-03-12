@@ -3,6 +3,5 @@
 "./Src/sysmem.o"
 "./Src/task_a.o"
 "./Src/task_b.o"
-"./Src/task_c.o"
 "./Src/task_d.o"
 "./Startup/startup_stm32f303vctx.o"
