@@ -10,8 +10,8 @@
 .equ APB1ENR,	0x1C			@ Enable peripheral clocks register offset
 .equ UART5_EN, 	20
 
-.equ GPIOC,		0x48000800		@ GPIO port E register base address
-.equ GPIOD,		0x48000C00		@ GPIO port E register base address
+.equ GPIOC,		0x48000800		@ GPIO port C register base address
+.equ GPIOD,		0x48000C00		@ GPIO port D register base address
 .equ MODER,		0x00			@ GPIO port mode register offset
 .equ OSPEEDR,	0x08			@ GPIO output speed register offset
 .equ ODR,		0x14			@ GPIO port output data register offset

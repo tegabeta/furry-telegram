@@ -239,9 +239,15 @@ Discarded input sections
  .debug_str     0x0000000000000000       0x6e ./Src/task_b.o
  .ARM.attributes
                 0x0000000000000000       0x20 ./Src/task_b.o
- .text          0x0000000000000000        0x0 ./Src/task_d.o
- .data          0x0000000000000000        0x0 ./Src/task_d.o
+ .text          0x0000000000000000       0xa8 ./Src/task_d.o
+ .data          0x0000000000000000        0xa ./Src/task_d.o
  .bss           0x0000000000000000        0x0 ./Src/task_d.o
+ .debug_line    0x0000000000000000       0x7f ./Src/task_d.o
+ .debug_info    0x0000000000000000       0x26 ./Src/task_d.o
+ .debug_abbrev  0x0000000000000000       0x14 ./Src/task_d.o
+ .debug_aranges
+                0x0000000000000000       0x20 ./Src/task_d.o
+ .debug_str     0x0000000000000000       0x6e ./Src/task_d.o
  .ARM.attributes
                 0x0000000000000000       0x20 ./Src/task_d.o
  .text          0x0000000000000000       0x14 ./Startup/startup_stm32f303vctx.o
