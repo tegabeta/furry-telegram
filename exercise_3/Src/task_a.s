@@ -48,7 +48,7 @@ tx_len: .byte 8
 
 task_a :
 	BL setup
-	BL load_tx
+	BL tx_loop
 
 setup :
 	@ Set GPIO alternative functions
@@ -76,7 +76,7 @@ setup :
 	@ Enable peripheral clock register
 	LDR R0, =RCC
 	LDR R1, [R0, #APB1ENR] 	@ Load the original value from register
-	ORR R1, 1 << UART5_EN		@ Apply the bitmask to bit 19 (UART4EN enable)
+	ORR R1, 1 << UART5_EN	@ Apply the bitmask to bit 19 (UART4EN enable)
 	STR R1, [R0, #APB1ENR] 	@ Store masked value into enable peripheral clocks register
 
 	@ Set PC12 and PD2 to alternative function mode (10)
@@ -99,16 +99,17 @@ setup :
 
 	BX LR
 
-load_tx:
+tx_loop:
 	LDR R3,=tx_str			@ Load pointer to first char in string
 	LDR R4,=tx_len			@ Load pointer to string length
 	LDR R4,[R4]				@ Load value of string length
 	BL transmit				@ Transmit string
 	BL delay				@ Pause before repeating message (to accomplish 1000 Hz)
-	B load_tx				@ Loop transmission
+
+	B tx_loop				@ Restart tranmitting
 
 transmit:
-	LDR R1,[R0,ISR] 		@ Load current UART4 status
+	LDR R1,[R0,ISR] 		@ Load current UART5 interrupt status
 	ANDS R1,1 << UART_TXE 	@ Bitmask byte ready flag bit
 	BEQ transmit 			@ Wait until byte ready to read flag raised
 
