@@ -18,6 +18,7 @@
 
 #include <stdint.h>
 
+extern void task_a2();
 extern void task_a();
 
 
@@ -28,7 +29,8 @@ extern void task_a();
 int main(void)
 {
 
-	task_a();
+	task_a2();
+	//task_a();
     /* Loop forever */
 	for(;;);
 }
