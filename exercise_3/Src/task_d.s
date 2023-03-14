@@ -47,8 +47,8 @@
 .equ BAUD_VAL,0x1F40			@ Manually calculated value to set baud rate of 1000
 
 .align
-tx_str: .asciz "whatWHAT"
-tx_len: .byte 8
+tx_buffer: .space 64 			@ Initialise buffer ??Why this size
+tx_buffer_size: .byte 63		@ Set buffer size (space-1, leaving room for null char)
 
 .text
 
@@ -151,3 +151,67 @@ setup_uart5_tx:					@ PC12
 	BX LR
 
 forwarding_loop:
+	LDR R6, =rx_buffer			@ Load pointer to buffer
+	LDR R7, =rx_buffer_size		@ Load pointer to buffer size
+	LDRB R7, [R7]				@ Load value of buffer size
+	MOV R8, #0x00				@ Initialise buffer position value
+
+	BL rx						@ Recieve message
+	BL tx						@ Transmit message
+	B forwarding_loop
+
+rx:
+	LDR R0, =UART4
+
+	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
+	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
+	BEQ rx 						@ If no new byte is avaliable, restart loop - dont continue
+
+	LDR R1, [R0, USART_ISR] 	@ Load UART interrupt status
+	TST R1, 1 << UART_ORE | 1 << UART_FE	@ Test for frame error or overrun error
+	BNE clear_errors			@ If either error triggered, go to clear
+
+	LDRB R3, [R0, USART_RDR]	@ Load the lowest byte from read data register
+
+	STRB R3, [R6, R8] 			@ Store the read value into the next unused byte
+	ADD R8, #1					@ Increment to update where next read is stored
+
+	LDR R1, [R0, USART_ISR] 	@ Load UART interrupt status
+	TST R5, 1 << UART_CMF		@ Test for character match flag (null char)
+	BX LR						@ End if null char matched
+
+	CMP R7, R8					@ Check if buffer position has reached end of buffer
+	BGT get_next_byte			@ If not, retrieve next byte
+
+	LDRB R3, =0x00				@ If yes, load null char
+	STRB R3, [R6, R8] 			@ Store null char to end of buffer
+	BX LR						@ Terminate rx
+
+clear_errors:
+	LDR R1, [R0, USART_ICR] 	@ Load current interrupt and clear status
+	ORR R1, 1 << UART_ORECF | 1 << UART_FECF	@ Mask current value with overrun and frame error clear flags
+	STR R1, [R0, USART_ICR] 	@ Store masked value to enact change
+
+	B rx						@ Return to wait on byte
+
+get_next_byte:
+	LDR R1, [R0, USART_RQR] 	@ Load current request register values
+	ORR R1, 1 << UART_RXFRQ		@ Mask read data flush request bit; confirm new byte ready to read
+	STR R1, [R0, USART_RQR]		@ Store masked request register value to enact change
+
+	BGT rx						@ Why GT?
+
+tx:
+	LDR R1, =UART5
+
+	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
+	ANDS R1, 1 << UART_TXE 		@ Bitmask byte ready flag bit
+	BEQ tx 						@ Wait until byte ready to read flag raised
+
+	LDRB R3, [R6], #1			@ Load next byte of string and increment pointer
+	STRB R3, [R1, USART_TDR]	@ Store byte in transmit data register
+
+	CMP R3, #0x00				@ Null reached, therefore message finished
+	BEQ forwarding_loop			@ Terminate rx, return and listen for next message
+
+	B tx						@ If not null, transmit next char

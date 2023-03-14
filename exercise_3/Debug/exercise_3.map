@@ -228,26 +228,26 @@ Discarded input sections
  .ARM.attributes
                 0x0000000000000000       0x34 ./Src/sysmem.o
  .bss           0x0000000000000000        0x0 ./Src/task_a.o
- .text          0x0000000000000000       0xc8 ./Src/task_b.o
+ .text          0x0000000000000000       0xcc ./Src/task_b.o
  .data          0x0000000000000000       0x3f ./Src/task_b.o
  .bss           0x0000000000000000        0x0 ./Src/task_b.o
- .debug_line    0x0000000000000000       0x89 ./Src/task_b.o
+ .debug_line    0x0000000000000000       0x8a ./Src/task_b.o
  .debug_info    0x0000000000000000       0x26 ./Src/task_b.o
  .debug_abbrev  0x0000000000000000       0x14 ./Src/task_b.o
  .debug_aranges
                 0x0000000000000000       0x20 ./Src/task_b.o
- .debug_str     0x0000000000000000       0x5b ./Src/task_b.o
+ .debug_str     0x0000000000000000       0x62 ./Src/task_b.o
  .ARM.attributes
                 0x0000000000000000       0x20 ./Src/task_b.o
- .text          0x0000000000000000       0xa8 ./Src/task_d.o
- .data          0x0000000000000000        0xa ./Src/task_d.o
+ .text          0x0000000000000000      0x124 ./Src/task_d.o
+ .data          0x0000000000000000       0x41 ./Src/task_d.o
  .bss           0x0000000000000000        0x0 ./Src/task_d.o
- .debug_line    0x0000000000000000       0x80 ./Src/task_d.o
+ .debug_line    0x0000000000000000       0xae ./Src/task_d.o
  .debug_info    0x0000000000000000       0x26 ./Src/task_d.o
  .debug_abbrev  0x0000000000000000       0x14 ./Src/task_d.o
  .debug_aranges
                 0x0000000000000000       0x20 ./Src/task_d.o
- .debug_str     0x0000000000000000       0x5b ./Src/task_d.o
+ .debug_str     0x0000000000000000       0x62 ./Src/task_d.o
  .ARM.attributes
                 0x0000000000000000       0x20 ./Src/task_d.o
  .text          0x0000000000000000       0x14 ./Startup/startup_stm32f303vctx.o

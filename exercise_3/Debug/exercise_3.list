@@ -79,297 +79,130 @@ Disassembly of section .text:
  80001d0:	08000330 	.word	0x08000330
 
 080001d4 <task_a>:
-@7. Set USART control register 1 (CR1) - USART (0x40004C00), CR1 (0x00), bits 15-0:
-@8. Enable transmit and receive -  USART (0x40004C00), CR1 (0x00), bits 2 and 3 to 1
-@9. Enable USART - USART (0x40004C00), CR1 (0x00), bit 0 to 1
-
-task_a :
-	BL setup
  80001d4:	f000 f802 	bl	80001dc <setup>
-	BL tx_loop
  80001d8:	f000 f82d 	bl	8000236 <tx_loop>
 
 080001dc <setup>:
-
-setup :
-	@ Set GPIO alternative functions
-	MOV R1,0x05				@ Create mask for alternate function (1010)
  80001dc:	f04f 0105 	mov.w	r1, #5
-	LDR R0,=GPIOC
  80001e0:	4823      	ldr	r0, [pc, #140]	; (8000270 <delay_loop+0x8>)
-	STRB R1,[R0,AFRH + 2]	@ Store mask to bits 24-25 (PC12)
  80001e2:	f880 1026 	strb.w	r1, [r0, #38]	; 0x26
-	LDR R0,=GPIOD
  80001e6:	4823      	ldr	r0, [pc, #140]	; (8000274 <delay_loop+0xc>)
-	STRB R1,[R0,AFRL + 1]	@ Store mask to bits 4-5 (PD2)
  80001e8:	f880 1021 	strb.w	r1, [r0, #33]	; 0x21
-
-	@ Enable GPIO clocks
-	LDR R0,=RCC
  80001ec:	4822      	ldr	r0, [pc, #136]	; (8000278 <delay_loop+0x10>)
-	LDR R1,[R0,#AHBENR]		@ Load current value of	GPIOD_ABHENR
  80001ee:	6941      	ldr	r1, [r0, #20]
-	MOV R2,1<<19|1<<20		@ Create mask to enable GPIOC and GPIOD (bits 19-20)
  80001f0:	f44f 12c0 	mov.w	r2, #1572864	; 0x180000
-	ORR R1,R2				@ Apply mask to stored GPIOD_ABHENR value
  80001f4:	ea41 0102 	orr.w	r1, r1, r2
-	STR R1,[R0,#AHBENR]		@ Store masked value into GPIOD_ABHENR
  80001f8:	6141      	str	r1, [r0, #20]
-
-	@ Enable GPIO port high speeds
-	LDR R1,=0x03000000		@ Create mask for high speed on PC12
  80001fa:	f04f 7140 	mov.w	r1, #50331648	; 0x3000000
-	LDR R0,=GPIOC
  80001fe:	481c      	ldr	r0, [pc, #112]	; (8000270 <delay_loop+0x8>)
-	STR R1,[R0,OSPEEDR]		@ Store mask to bits 24-25 (PC12: UART5_TX)
  8000200:	6081      	str	r1, [r0, #8]
-	LDR R1,=0x00000300		@ Create mask for high speed on PD2
  8000202:	f44f 7140 	mov.w	r1, #768	; 0x300
-	LDR R0,=GPIOD
  8000206:	481b      	ldr	r0, [pc, #108]	; (8000274 <delay_loop+0xc>)
-	STR R1,[R0,OSPEEDR]		@ Store mask to bits 4-5 (PD2: UART5_RX)
  8000208:	6081      	str	r1, [r0, #8]
-
-	@ Enable peripheral clock register
-	LDR R0, =RCC
  800020a:	481b      	ldr	r0, [pc, #108]	; (8000278 <delay_loop+0x10>)
-	LDR R1, [R0, #APB1ENR] 	@ Load the original value from register
  800020c:	69c1      	ldr	r1, [r0, #28]
-	ORR R1, 1 << UART5_EN	@ Apply the bitmask to bit 19 (UART4EN enable)
  800020e:	f441 1180 	orr.w	r1, r1, #1048576	; 0x100000
-	STR R1, [R0, #APB1ENR] 	@ Store masked value into enable peripheral clocks register
  8000212:	61c1      	str	r1, [r0, #28]
-
-	@ Set PC12 and PD2 to alternative function mode (10)
-	LDR R0,=GPIOC
  8000214:	4816      	ldr	r0, [pc, #88]	; (8000270 <delay_loop+0x8>)
-	LDR R1,=0x02000000		@ Mask for PC12 alternate function mode
  8000216:	f04f 7100 	mov.w	r1, #33554432	; 0x2000000
-	STR R1,[R0,MODER]		@ Store mask to mode register
  800021a:	6001      	str	r1, [r0, #0]
-	LDR R0,=GPIOD
  800021c:	4815      	ldr	r0, [pc, #84]	; (8000274 <delay_loop+0xc>)
-	LDR R1,=0x00000020		@ Mask for PD2 alternate function mode
  800021e:	f04f 0120 	mov.w	r1, #32
-	STR R1,[R0,MODER]		@ Store mask to mode register
  8000222:	6001      	str	r1, [r0, #0]
-
-	@ Set Baud rate
-	LDR R0,=UART5			@ Set base address of the "UART4 setup" register
  8000224:	4815      	ldr	r0, [pc, #84]	; (800027c <delay_loop+0x14>)
-	LDR R1,=BAUD_VAL		@ Load manually calculated value
  8000226:	f44f 51fa 	mov.w	r1, #8000	; 0x1f40
-	STRH R1,[R0,#BRR] 		@ Store value in low half-word
  800022a:	8181      	strh	r1, [r0, #12]
-
-	@ Set USART control register 1 enable bits
-	LDR R1,[R0,#CR1] 		@ Load current value from the control register 1
  800022c:	6801      	ldr	r1, [r0, #0]
-	ORR R1, 1 << UART_TE | 1 << UART_RE | 1 << UART_UE @ Apply bitmask for enable bits listed to stored value
  800022e:	f041 010d 	orr.w	r1, r1, #13
-	STR R1,[R0,#CR1] 		@ Store masked value back in control register 1
  8000232:	6001      	str	r1, [r0, #0]
-
-	BX LR
  8000234:	4770      	bx	lr
 
 08000236 <tx_loop>:
-
-tx_loop:
-	LDR R3,=tx_str			@ Load pointer to first char in string
  8000236:	4b12      	ldr	r3, [pc, #72]	; (8000280 <delay_loop+0x18>)
-	LDR R4,=tx_len			@ Load pointer to string length
  8000238:	4c12      	ldr	r4, [pc, #72]	; (8000284 <delay_loop+0x1c>)
-	LDR R4,[R4]				@ Load value of string length
  800023a:	6824      	ldr	r4, [r4, #0]
-	BL transmit				@ Transmit string
  800023c:	f000 f803 	bl	8000246 <transmit>
-	BL delay				@ Pause before repeating message (to accomplish 1000 Hz)
  8000240:	f000 f810 	bl	8000264 <delay>
-
-	B tx_loop				@ Restart tranmitting
  8000244:	e7f7      	b.n	8000236 <tx_loop>
 
 08000246 <transmit>:
-
-transmit:
-	LDR R1,[R0,ISR] 		@ Load current UART5 interrupt status
  8000246:	69c1      	ldr	r1, [r0, #28]
-	ANDS R1,1 << UART_TXE 	@ Bitmask byte ready flag bit
  8000248:	f011 0180 	ands.w	r1, r1, #128	; 0x80
-	BEQ transmit 			@ Wait until byte ready to read flag raised
  800024c:	d0fb      	beq.n	8000246 <transmit>
-
-	LDRB R5,[R3],#1			@ Load next byte of string and increment pointer
  800024e:	f813 5b01 	ldrb.w	r5, [r3], #1
-	STRB R5,[R0,TDR]		@ Store byte in transmit data register
  8000252:	f880 5028 	strb.w	r5, [r0, #40]	; 0x28
-	SUBS R4, #1				@ Decrement transmission length (remaining)
  8000256:	3c01      	subs	r4, #1
-
-	BGT transmit			@ If transmission length >0, transmit next character
  8000258:	dcf5      	bgt.n	8000246 <transmit>
-
-	@ Part C
-	LDRB R5,=0x00			@ Message transmitted, now send null. Load null terminator
  800025a:	f04f 0500 	mov.w	r5, #0
-	STRB R5,[R0,TDR]		@ Store byte in transmit data register
  800025e:	f880 5028 	strb.w	r5, [r0, #40]	; 0x28
-
-	BX LR 					@ Return to tranmission loop
  8000262:	4770      	bx	lr
 
 08000264 <delay>:
-
-delay:
-	LDR R6, =0x1F40			@ Set delay counter (8000)
  8000264:	f44f 56fa 	mov.w	r6, #8000	; 0x1f40
 
 08000268 <delay_loop>:
-
-delay_loop:
-	SUBS R6,#1				@ Decrement delay counter
  8000268:	3e01      	subs	r6, #1
-	BGT delay_loop			@ While delay counter >0, go to decrement
  800026a:	dcfd      	bgt.n	8000268 <delay_loop>
-	BX LR 					@ Else, return
  800026c:	4770      	bx	lr
  800026e:	0000      	.short	0x0000
-	LDR R0,=GPIOC
  8000270:	48000800 	.word	0x48000800
-	LDR R0,=GPIOD
  8000274:	48000c00 	.word	0x48000c00
-	LDR R0,=RCC
  8000278:	40021000 	.word	0x40021000
-	LDR R0,=UART5			@ Set base address of the "UART4 setup" register
  800027c:	40005000 	.word	0x40005000
-	LDR R3,=tx_str			@ Load pointer to first char in string
  8000280:	20000000 	.word	0x20000000
-	LDR R4,=tx_len			@ Load pointer to string length
  8000284:	20000009 	.word	0x20000009
 
 08000288 <main>:
-extern void task_a ();
-extern void task_b ();
-extern void task_d ();
-
-int main(void)
-{
  8000288:	b580      	push	{r7, lr}
  800028a:	af00      	add	r7, sp, #0
-	task_a ();
  800028c:	f7ff ffa2 	bl	80001d4 <task_a>
-//	task_b ();
-//	task_d ();
-    /* Loop forever */
-	for(;;);
  8000290:	e7fe      	b.n	8000290 <main+0x8>
 	...
 
 08000294 <Reset_Handler>:
-
-  .section .text.Reset_Handler
-  .weak Reset_Handler
-  .type Reset_Handler, %function
-Reset_Handler:
-  ldr   r0, =_estack
  8000294:	480d      	ldr	r0, [pc, #52]	; (80002cc <LoopForever+0x2>)
-  mov   sp, r0          /* set stack pointer */
  8000296:	4685      	mov	sp, r0
-/* Call the clock system initialization function.*/
-  bl  SystemInit
  8000298:	f3af 8000 	nop.w
-
-/* Copy the data segment initializers from flash to SRAM */
-  ldr r0, =_sdata
  800029c:	480c      	ldr	r0, [pc, #48]	; (80002d0 <LoopForever+0x6>)
-  ldr r1, =_edata
  800029e:	490d      	ldr	r1, [pc, #52]	; (80002d4 <LoopForever+0xa>)
-  ldr r2, =_sidata
  80002a0:	4a0d      	ldr	r2, [pc, #52]	; (80002d8 <LoopForever+0xe>)
-  movs r3, #0
  80002a2:	2300      	movs	r3, #0
-  b LoopCopyDataInit
  80002a4:	e002      	b.n	80002ac <LoopCopyDataInit>
 
 080002a6 <CopyDataInit>:
-
-CopyDataInit:
-  ldr r4, [r2, r3]
  80002a6:	58d4      	ldr	r4, [r2, r3]
-  str r4, [r0, r3]
  80002a8:	50c4      	str	r4, [r0, r3]
-  adds r3, r3, #4
  80002aa:	3304      	adds	r3, #4
 
 080002ac <LoopCopyDataInit>:
-
-LoopCopyDataInit:
-  adds r4, r0, r3
  80002ac:	18c4      	adds	r4, r0, r3
-  cmp r4, r1
  80002ae:	428c      	cmp	r4, r1
-  bcc CopyDataInit
  80002b0:	d3f9      	bcc.n	80002a6 <CopyDataInit>
-
-/* Zero fill the bss segment. */
-  ldr r2, =_sbss
  80002b2:	4a0a      	ldr	r2, [pc, #40]	; (80002dc <LoopForever+0x12>)
-  ldr r4, =_ebss
  80002b4:	4c0a      	ldr	r4, [pc, #40]	; (80002e0 <LoopForever+0x16>)
-  movs r3, #0
  80002b6:	2300      	movs	r3, #0
-  b LoopFillZerobss
  80002b8:	e001      	b.n	80002be <LoopFillZerobss>
 
 080002ba <FillZerobss>:
-
-FillZerobss:
-  str  r3, [r2]
  80002ba:	6013      	str	r3, [r2, #0]
-  adds r2, r2, #4
  80002bc:	3204      	adds	r2, #4
 
 080002be <LoopFillZerobss>:
-
-LoopFillZerobss:
-  cmp r2, r4
  80002be:	42a2      	cmp	r2, r4
-  bcc FillZerobss
  80002c0:	d3fb      	bcc.n	80002ba <FillZerobss>
-
-/* Call static constructors */
-  bl __libc_init_array
  80002c2:	f000 f811 	bl	80002e8 <__libc_init_array>
-/* Call the application's entry point.*/
-  bl main
  80002c6:	f7ff ffdf 	bl	8000288 <main>
 
 080002ca <LoopForever>:
-
-LoopForever:
-  b LoopForever
  80002ca:	e7fe      	b.n	80002ca <LoopForever>
-  ldr   r0, =_estack
  80002cc:	2000a000 	.word	0x2000a000
-  ldr r0, =_sdata
  80002d0:	20000000 	.word	0x20000000
-  ldr r1, =_edata
  80002d4:	2000000c 	.word	0x2000000c
-  ldr r2, =_sidata
  80002d8:	08000350 	.word	0x08000350
-  ldr r2, =_sbss
  80002dc:	2000000c 	.word	0x2000000c
-  ldr r4, =_ebss
  80002e0:	20000028 	.word	0x20000028
 
 080002e4 <ADC1_2_IRQHandler>:
- * @retval : None
-*/
-  .section .text.Default_Handler,"ax",%progbits
-Default_Handler:
-Infinite_Loop:
-  b Infinite_Loop
  80002e4:	e7fe      	b.n	80002e4 <ADC1_2_IRQHandler>
 	...
 

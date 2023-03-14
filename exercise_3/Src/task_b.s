@@ -74,6 +74,7 @@ rx_loop:
 
 	LDR R0, =UART5
 
+	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
 	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
 	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
 
@@ -160,3 +161,4 @@ setup:
 	BX LR
 
 stop_rx:
+
