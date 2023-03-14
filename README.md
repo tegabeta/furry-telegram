@@ -25,11 +25,11 @@ the program will skip that char and continue to the next one. Additionally the p
 terminator charachter, in which case the program will end as the end of the string has been met
 
 *Task A*
-after completing the checks, the program will perfrom a bitflip on the 3rd MSB by and'ing the char with 0b11011111
+ - after completing the checks, the program will perfrom a bitflip on the 3rd MSB by and'ing the char with 0b11011111
 this set the charachter to uppercase if it is lowercase and have no change if it is already uppercase, completing the task
 
 *Task B*
-after completing the checks, the program will complete 5 more checks which check if the char is ascii uppercase A,E,I,O or U
+ - after completing the checks, the program will complete 5 more checks which check if the char is ascii uppercase A,E,I,O or U
 if any of these conditions are met, the current char will be set to lower case in the same fashion as above
 and the loop will continue to the next letter. if none of the vowel conditions are met and it has passed the previous
 checks the char must be a constonant and is then made lower case.
