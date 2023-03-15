@@ -81,7 +81,6 @@ tx_loop:
 	LDR R4, =tx_len				@ Load pointer to string length
 	LDR R4, [R4]				@ Load value of string length
 	BL transmit					@ Transmit string
-	BL delay					@ Pause before repeating message (to accomplish 1000 Hz)
 
 	B tx_loop					@ Restart tranmitting
 
@@ -100,6 +99,7 @@ transmit:
 	@LDRB R5, =0x00				@ Message transmitted, now send null. Load null terminator
 	@STRB R5, [R0, USART_TDR]	@ Store byte in transmit data register
 
+	BL delay					@ Pause before repeating message (to accomplish 1000 Hz)
 	BX LR 						@ Return to tranmission loop
 
 delay:

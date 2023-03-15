@@ -59,6 +59,7 @@ rx_loop:
 
 	CMP R7, R8					@ Check if counter has reached end
 	BGT get_next_byte			@ If R8 > R7, retrieve next byte
+
 	MOV R8, #0					@ Since counter done, reset
 	B load_rx
 
