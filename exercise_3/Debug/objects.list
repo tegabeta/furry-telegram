@@ -1,3 +1,4 @@
+"./Src/exercise_3_defines.o"
 "./Src/main.o"
 "./Src/syscalls.o"
 "./Src/sysmem.o"
