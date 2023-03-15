@@ -10,7 +10,7 @@
 .data
 @ define variables
 on_time: .word 0x10000
-off_time: .word 0x40000
+off_time: .word 0x20000
 
 .text
 @ define text

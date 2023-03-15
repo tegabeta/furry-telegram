@@ -526,7 +526,11 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
                 0x000000000800033c                . = ALIGN (0x4)
                 0x000000000800033c                _sidata = LOADADDR (.data)
 
+<<<<<<< Updated upstream
 .data           0x0000000020000000        0xc load address 0x000000000800033c
+=======
+.data           0x0000000020000000        0xc load address 0x0000000008000344
+>>>>>>> Stashed changes
                 0x0000000020000000                . = ALIGN (0x4)
                 0x0000000020000000                _sdata = .
  *(.data)
@@ -536,12 +540,21 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
  *(.RamFunc*)
                 0x000000002000000c                . = ALIGN (0x4)
                 0x000000002000000c                _edata = .
+<<<<<<< Updated upstream
                 0x0000000008000348                _siccmram = LOADADDR (.ccmram)
 
 .igot.plt       0x000000002000000c        0x0 load address 0x0000000008000348
  .igot.plt      0x000000002000000c        0x0 /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.10.3-2021.10.macos64_1.0.100.202210260954/tools/bin/../lib/gcc/arm-none-eabi/10.3.1/thumb/v7e-m+fp/hard/crtbegin.o
 
 .ccmram         0x0000000010000000        0x0 load address 0x0000000008000348
+=======
+                0x0000000008000350                _siccmram = LOADADDR (.ccmram)
+
+.igot.plt       0x000000002000000c        0x0 load address 0x0000000008000350
+ .igot.plt      0x000000002000000c        0x0 /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.ide.mcu.externaltools.gnu-tools-for-stm32.10.3-2021.10.macos64_1.0.100.202210260954/tools/bin/../lib/gcc/arm-none-eabi/10.3.1/thumb/v7e-m+fp/hard/crtbegin.o
+
+.ccmram         0x0000000010000000        0x0 load address 0x0000000008000350
+>>>>>>> Stashed changes
                 0x0000000010000000                . = ALIGN (0x4)
                 0x0000000010000000                _sccmram = .
  *(.ccmram)
@@ -632,10 +645,17 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
  .debug_macro   0x0000000000000ceb       0x6a ./Src/main.o
  .debug_macro   0x0000000000000d55      0x1df ./Src/main.o
 
+<<<<<<< Updated upstream
 .debug_line     0x0000000000000000      0x4b1
  .debug_line    0x0000000000000000      0x3af ./Src/main.o
  .debug_line    0x00000000000003af       0x7e ./Src/task_a2.o
  .debug_line    0x000000000000042d       0x84 ./Startup/startup_stm32f303vctx.o
+=======
+.debug_line     0x0000000000000000      0x4b4
+ .debug_line    0x0000000000000000      0x3af ./Src/main.o
+ .debug_line    0x00000000000003af       0x81 ./Src/task_a2.o
+ .debug_line    0x0000000000000430       0x84 ./Startup/startup_stm32f303vctx.o
+>>>>>>> Stashed changes
 
 .debug_str      0x0000000000000000     0x3afc
  .debug_str     0x0000000000000000     0x3aba ./Src/main.o
