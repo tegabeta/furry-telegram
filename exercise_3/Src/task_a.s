@@ -28,19 +28,19 @@ task_a :
 	BL tx_loop
 
 setup :
-	@ Set GPIO alternative functions
-	MOV R1, 0x05				@ Create mask for alternate function (1010)
-	LDR R0, =GPIOC
-	STRB R1, [R0, AFRH + 2]		@ Store mask to bits 24-25 (PC12)
-	LDR R0, =GPIOD
-	STRB R1, [R0, AFRL + 1]		@ Store mask to bits 4-5 (PD2)
-
 	@ Enable GPIO clocks
 	LDR R0,= RCC
 	LDR R1, [R0, #AHBENR]		@ Load current value of	GPIOD_ABHENR
 	MOV R2, 1 << IOPCEN | 1 << IOPDEN	@ Create mask to enable GPIOC and GPIOD (bits 19-20)
 	ORR R1, R2					@ Apply mask to stored GPIOD_ABHENR value
 	STR R1, [R0, #AHBENR]		@ Store masked value into GPIOD_ABHENR
+
+	@ Set GPIO alternative functions
+	MOV R1, 0x05				@ Create mask for alternate function (1010)
+	LDR R0, =GPIOC
+	STRB R1, [R0, AFRH + 2]		@ Store mask to bits 24-25 (PC12)
+	LDR R0, =GPIOD
+	STRB R1, [R0, AFRL + 1]		@ Store mask to bits 4-5 (PD2)
 
 	@ Enable GPIO port high speeds
 	LDR R1, =0x03000000			@ Create mask for high speed on PC12

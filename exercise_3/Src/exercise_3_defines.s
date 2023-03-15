@@ -38,4 +38,4 @@
 .equ UART_CMF,		17				@ Character match flag bit
 .equ UART_CMCF, 	17				@ Character match flag clear bit
 
-.equ BAUD_VAL,0x1F40			@ Manually calculated value to set baud rate of 1000
+.equ BAUD_VAL,0x46			@ Manually calculated value to set baud rate of 1000
