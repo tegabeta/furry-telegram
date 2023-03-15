@@ -85,6 +85,8 @@ tx_loop:
 	B tx_loop					@ Restart tranmitting
 
 transmit:
+	BL delay					@ Pause before repeating message (to accomplish 1000 Hz)
+
 	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
 	ANDS R1, 1 << UART_TXE 		@ Bitmask byte ready flag bit
 	BEQ transmit 				@ Wait until byte ready to read flag raised
@@ -99,7 +101,6 @@ transmit:
 	@LDRB R5, =0x00				@ Message transmitted, now send null. Load null terminator
 	@STRB R5, [R0, USART_TDR]	@ Store byte in transmit data register
 
-	BL delay					@ Pause before repeating message (to accomplish 1000 Hz)
 	BX LR 						@ Return to tranmission loop
 
 delay:

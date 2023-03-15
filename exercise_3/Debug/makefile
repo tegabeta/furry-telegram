@@ -59,8 +59,8 @@ all: main-build
 main-build: exercise_3.elf secondary-outputs
 
 # Tool invocations
-exercise_3.elf exercise_3.map: $(OBJS) $(USER_OBJS) /Users/joshuanovick/Desktop/Uni/MTRX2700/furry-telegram/exercise_3/STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
-	arm-none-eabi-gcc -o "exercise_3.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/joshuanovick/Desktop/Uni/MTRX2700/furry-telegram/exercise_3/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="exercise_3.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
+exercise_3.elf exercise_3.map: $(OBJS) $(USER_OBJS) /Users/angusmclean/Documents/GitHub/furry-telegram/exercise_3/STM32F303VCTX_FLASH.ld makefile objects.list $(OPTIONAL_TOOL_DEPS)
+	arm-none-eabi-gcc -o "exercise_3.elf" @"objects.list" $(USER_OBJS) $(LIBS) -mcpu=cortex-m4 -T"/Users/angusmclean/Documents/GitHub/furry-telegram/exercise_3/STM32F303VCTX_FLASH.ld" --specs=nosys.specs -Wl,-Map="exercise_3.map" -Wl,--gc-sections -static --specs=nano.specs -mfpu=fpv4-sp-d16 -mfloat-abi=hard -mthumb -Wl,--start-group -lc -lm -Wl,--end-group
 	@echo 'Finished building target: $@'
 	@echo ' '
 
