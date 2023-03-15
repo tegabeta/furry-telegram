@@ -7,7 +7,7 @@
 @ define variables
 #include "definitions2.s"
 on_time: .word 0x10000
-off_time: .word 0x40000
+off_time: .word 0x20000
 
 delay_time: .word 0x 		@ Delay time in milliseconds
 							@ I think this can replace on_time
@@ -133,6 +133,11 @@ trigger_prescaler:
 
 	STR R1, [R0, TIM_EGR]		@ Store R2 in address R0 (TIM2) + TIM_EGR (event generation register offset)
 								@ ; resets timer 2 clock
+
+	LDR R1, [R0, TIM_CR1]
+	ORR R1, 0 << DIR
+
+	STR R1, [R0, TIM_CR1]
 
 	@LDR R8, =0x00
 	@STR R8, [R0, TIM_CNT] 		@ reset the clock

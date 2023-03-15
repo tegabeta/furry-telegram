@@ -7,6 +7,7 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
   1 .text         000001a0  08000194  08000194  00010194  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, CODE
+<<<<<<< Updated upstream
   2 .rodata       00000000  08000334  08000334  0002000c  2**0
                   CONTENTS, ALLOC, LOAD, DATA
   3 .ARM.extab    00000000  08000334  08000334  0002000c  2**0
@@ -14,12 +15,25 @@ Idx Name          Size      VMA       LMA       File off  Algn
   4 .ARM          00000000  08000334  08000334  0002000c  2**0
                   CONTENTS
   5 .preinit_array 00000000  08000334  08000334  0002000c  2**0
+=======
+  2 .rodata       00000000  0800033c  0800033c  0002000c  2**0
+                  CONTENTS, ALLOC, LOAD, DATA
+  3 .ARM.extab    00000000  0800033c  0800033c  0002000c  2**0
+                  CONTENTS
+  4 .ARM          00000000  0800033c  0800033c  0002000c  2**0
+                  CONTENTS
+  5 .preinit_array 00000000  0800033c  0800033c  0002000c  2**0
+>>>>>>> Stashed changes
                   CONTENTS, ALLOC, LOAD, DATA
   6 .init_array   00000004  08000334  08000334  00010334  2**2
                   CONTENTS, ALLOC, LOAD, DATA
   7 .fini_array   00000004  08000338  08000338  00010338  2**2
                   CONTENTS, ALLOC, LOAD, DATA
+<<<<<<< Updated upstream
   8 .data         0000000c  20000000  0800033c  00020000  2**0
+=======
+  8 .data         0000000c  20000000  08000344  00020000  2**0
+>>>>>>> Stashed changes
                   CONTENTS, ALLOC, LOAD, DATA
   9 .ccmram       00000000  10000000  10000000  0002000c  2**0
                   CONTENTS
@@ -39,6 +53,7 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  00000f34  00000000  00000000  00020238  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
+<<<<<<< Updated upstream
  18 .debug_line   000004b1  00000000  00000000  0002116c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  19 .debug_str    00003afc  00000000  00000000  0002161d  2**0
@@ -46,6 +61,15 @@ Idx Name          Size      VMA       LMA       File off  Algn
  20 .comment      00000050  00000000  00000000  00025119  2**0
                   CONTENTS, READONLY
  21 .debug_frame  00000058  00000000  00000000  0002516c  2**2
+=======
+ 18 .debug_line   000004b4  00000000  00000000  0002116c  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 19 .debug_str    00003af5  00000000  00000000  00021620  2**0
+                  CONTENTS, READONLY, DEBUGGING, OCTETS
+ 20 .comment      00000050  00000000  00000000  00025115  2**0
+                  CONTENTS, READONLY
+ 21 .debug_frame  00000058  00000000  00000000  00025168  2**2
+>>>>>>> Stashed changes
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -76,7 +100,11 @@ Disassembly of section .text:
  80001c6:	bd08      	pop	{r3, pc}
  80001c8:	00000000 	.word	0x00000000
  80001cc:	20000010 	.word	0x20000010
+<<<<<<< Updated upstream
  80001d0:	0800031c 	.word	0x0800031c
+=======
+ 80001d0:	08000324 	.word	0x08000324
+>>>>>>> Stashed changes
 
 080001d4 <task_a2>:
 .text
@@ -266,6 +294,17 @@ trigger_prescaler:
  8000260:	6141      	str	r1, [r0, #20]
 								@ ; resets timer 2 clock
 
+<<<<<<< Updated upstream
+=======
+	LDR R1, [R0, TIM_CR1]
+ 8000262:	6801      	ldr	r1, [r0, #0]
+	ORR R1, 0 << DIR
+ 8000264:	f041 0100 	orr.w	r1, r1, #0
+
+	STR R1, [R0, TIM_CR1]
+ 8000268:	6001      	str	r1, [r0, #0]
+
+>>>>>>> Stashed changes
 	@LDR R8, =0x00
 	@STR R8, [R0, TIM_CNT] 		@ reset the clock
 
@@ -387,13 +426,23 @@ LoopForever:
   ldr r0, =_sdata
  80002bc:	20000000 	.word	0x20000000
   ldr r1, =_edata
+<<<<<<< Updated upstream
  80002c0:	2000000c 	.word	0x2000000c
+=======
+ 80002c8:	2000000c 	.word	0x2000000c
+>>>>>>> Stashed changes
   ldr r2, =_sidata
  80002c4:	0800033c 	.word	0x0800033c
   ldr r2, =_sbss
+<<<<<<< Updated upstream
  80002c8:	2000000c 	.word	0x2000000c
   ldr r4, =_ebss
  80002cc:	20000028 	.word	0x20000028
+=======
+ 80002d0:	2000000c 	.word	0x2000000c
+  ldr r4, =_ebss
+ 80002d4:	20000028 	.word	0x20000028
+>>>>>>> Stashed changes
 
 080002d0 <ADC1_2_IRQHandler>:
  * @retval : None
