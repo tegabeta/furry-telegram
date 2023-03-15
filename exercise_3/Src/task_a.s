@@ -97,8 +97,8 @@ transmit:
 	BGT transmit				@ If transmission length >0, transmit next character
 
 	@ Part C
-	LDRB R5, =0x00				@ Message transmitted, now send null. Load null terminator
-	STRB R5, [R0, USART_TDR]	@ Store byte in transmit data register
+	@LDRB R5, =0x00				@ Message transmitted, now send null. Load null terminator
+	@STRB R5, [R0, USART_TDR]	@ Store byte in transmit data register
 
 	BX LR 						@ Return to tranmission loop
 
