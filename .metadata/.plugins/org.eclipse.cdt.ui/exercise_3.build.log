@@ -1,10 +1,10 @@
-15:10:20 **** Incremental Build of configuration Debug for project exercise_3 ****
+16:36:44 **** Incremental Build of configuration Debug for project exercise_3 ****
 make -j3 all 
 arm-none-eabi-size   exercise_3.elf 
    text	   data	    bss	    dec	    hex	filename
-    832	     20	   1564	   2416	    970	exercise_3.elf
+    864	     72	   1568	   2504	    9c8	exercise_3.elf
 Finished building: default.size.stdout
  
 
-15:10:20 Build Finished. 0 errors, 0 warnings. (took 300ms)
+16:36:44 Build Finished. 0 errors, 0 warnings. (took 348ms)
 

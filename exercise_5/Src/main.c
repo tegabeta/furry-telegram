@@ -22,8 +22,17 @@
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
 
+extern void board_a();
+extern void board_b();
+extern void board_c();
+
+
 int main(void)
 {
+//	board_a();
+//	board_b();
+//	board_c();
+
     /* Loop forever */
 	for(;;);
 }
