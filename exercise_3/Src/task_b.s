@@ -25,7 +25,7 @@ incoming_counter: .byte 62
 
 task_b:
 	BL setup
-	B rx_loop
+	B load_rx
 
 load_rx:
 	LDR R6, =incoming_buffer	@ Load pointer to buffer
@@ -40,10 +40,10 @@ rx_loop:
 	LDR R0, =UART5
 
 	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
+
 	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
 	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
 
-	LDR R1, [R0, USART_ISR] 	@ Load UART5 interrupt status
 	TST R1, 1 << UART_ORE | 1 << UART_FE	@ Test for frame error or overrun error
 	BNE clear_errors			@ If either error triggered, go to clear
 
@@ -60,6 +60,7 @@ rx_loop:
 	CMP R7, R8					@ Check if counter has reached end
 	BGT get_next_byte			@ If R8 > R7, retrieve next byte
 	MOV R8, #0					@ Since counter done, reset
+	B load_rx
 
 clear_errors:
 	LDR R1, [R0, USART_ICR] 	@ Load current interrupt and clear status
@@ -73,22 +74,22 @@ get_next_byte:
 	ORR R1, 1 << UART_RXFRQ		@ Mask read data flush request bit; confirm new byte ready to read
 	STR R1, [R0, USART_RQR]		@ Store masked request register value to enact change
 
-	BGT rx_loop					@ Why GT?
+	B rx_loop					@ Why GT?
 
 setup:
+	@ Enable GPIO clocks
+	LDR R0, =RCC
+	LDR R1, [R0, #AHBENR]		@ Load current value of	GPIOD_ABHENR
+	MOV R2, 1 << IOPCEN | 1<< IOPDEN	@ Create mask to enable GPIOC and GPIOD (bits 19-20)
+	ORR R1, R2					@ Apply mask to stored GPIOD_ABHENR value
+	STR R1, [R0, #AHBENR]		@ Store masked value into GPIOD_ABHENR
+
 	@ Set GPIO alternative functions
-	MOV R1, 0x05				@ Create mask for alternate function (1010)
+	MOV R1, 0x5					@ Create mask for alternate function (1010)
 	LDR R0, =GPIOC
 	STRB R1, [R0, AFRH + 2]		@ Store mask to bits 24-25 (PC12)
 	LDR R0, =GPIOD
 	STRB R1, [R0, AFRL + 1]		@ Store mask to bits 4-5 (PD2)
-
-	@ Enable GPIO clocks
-	LDR R0, =RCC
-	LDR R1, [R0, #AHBENR]		@ Load current value of	GPIOD_ABHENR
-	MOV R2, 1 << IOPCEN | 1<< IOPCEN	@ Create mask to enable GPIOC and GPIOD (bits 19-20)
-	ORR R1, R2					@ Apply mask to stored GPIOD_ABHENR value
-	STR R1, [R0, #AHBENR]		@ Store masked value into GPIOD_ABHENR
 
 	@ Enable GPIO port high speeds
 	LDR R1, =0x03000000			@ Create mask for high speed on PC12

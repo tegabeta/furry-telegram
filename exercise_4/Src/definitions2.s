@@ -35,6 +35,7 @@
 @ other timer bit locations
 .equ TIM2EN, 0
 .equ UG, 0
+.equ DIR, 4
 
 @ offsets for TIM2, TIM3, and TIM4
 .equ TIM_CR1, 0x00		@ register offset for timer control registers
