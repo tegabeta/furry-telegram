@@ -39,13 +39,13 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  00000f34  00000000  00000000  00020248  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   0000046f  00000000  00000000  0002117c  2**0
+ 18 .debug_line   0000049b  00000000  00000000  0002117c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    00003b06  00000000  00000000  000215eb  2**0
+ 19 .debug_str    00003afa  00000000  00000000  00021617  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000050  00000000  00000000  000250f1  2**0
+ 20 .comment      00000050  00000000  00000000  00025111  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  00000058  00000000  00000000  00025144  2**2
+ 21 .debug_frame  00000058  00000000  00000000  00025164  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -130,7 +130,7 @@ loop :
 	BEQ done       			@ If null terminator reached, end program
  8000200:	d012      	beq.n	8000228 <done>
 
-	@ Apply map: Beginning at N on the STM the lights represent the ASCII encoding of the character (achieved with left-bitshift with wrapping).
+	@ Apply map: Reading CCW from N on the STM, the LEDs represent the ASCII encoding of the character in binary (achieved with left-bitshift with wrapping).
 	LSR R4,#6				@ Move MSB to LSB position
  8000202:	ea4f 1494 	mov.w	r4, r4, lsr #6
 	LSL R3,#2				@ Bit-shift left (set MSB to align with North on board)

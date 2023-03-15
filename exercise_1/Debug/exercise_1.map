@@ -246,7 +246,7 @@ Discarded input sections
  .debug_abbrev  0x0000000000000000       0x14 ./Src/task_a.o
  .debug_aranges
                 0x0000000000000000       0x20 ./Src/task_a.o
- .debug_str     0x0000000000000000       0x5b ./Src/task_a.o
+ .debug_str     0x0000000000000000       0x62 ./Src/task_a.o
  .ARM.attributes
                 0x0000000000000000       0x20 ./Src/task_a.o
  .text          0x0000000000000000       0x60 ./Src/task_b.o
@@ -257,7 +257,7 @@ Discarded input sections
  .debug_abbrev  0x0000000000000000       0x14 ./Src/task_b.o
  .debug_aranges
                 0x0000000000000000       0x20 ./Src/task_b.o
- .debug_str     0x0000000000000000       0x5b ./Src/task_b.o
+ .debug_str     0x0000000000000000       0x62 ./Src/task_b.o
  .ARM.attributes
                 0x0000000000000000       0x20 ./Src/task_b.o
  .bss           0x0000000000000000        0x0 ./Src/task_c.o
@@ -650,12 +650,12 @@ LOAD /Applications/STM32CubeIDE.app/Contents/Eclipse/plugins/com.st.stm32cube.id
  .debug_line    0x00000000000003af       0x6d ./Src/task_c.o
  .debug_line    0x000000000000041c       0x84 ./Startup/startup_stm32f303vctx.o
 
-.debug_str      0x0000000000000000     0x3af3
- .debug_str     0x0000000000000000     0x3ab2 ./Src/main.o
-                                       0x3c0d (size before relaxing)
- .debug_str     0x0000000000003ab2       0x1e ./Src/task_c.o
-                                         0x5b (size before relaxing)
- .debug_str     0x0000000000003ad0       0x23 ./Startup/startup_stm32f303vctx.o
+.debug_str      0x0000000000000000     0x3b37
+ .debug_str     0x0000000000000000     0x3ab9 ./Src/main.o
+                                       0x3c14 (size before relaxing)
+ .debug_str     0x0000000000003ab9       0x1e ./Src/task_c.o
+                                         0x62 (size before relaxing)
+ .debug_str     0x0000000000003ad7       0x60 ./Startup/startup_stm32f303vctx.o
                                          0x6e (size before relaxing)
 
 .comment        0x0000000000000000       0x50

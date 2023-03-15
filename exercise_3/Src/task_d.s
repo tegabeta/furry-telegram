@@ -8,6 +8,10 @@
 .equ RCC,		0x40021000		@ Resetting and clocks control register base address
 .equ AHBENR,	0x14			@ Port clock enable register offset
 .equ APB1ENR,	0x1C			@ Enable peripheral clocks register offset
+.equ IOPCEN, 	19				@ IO port C enable bit
+.equ IOPDEN, 	20				@ IO port D enable bit
+.equ UART4_EN, 	19				@ APB1ENR UART4 enable bit
+.equ UART5_EN, 	20				@ APB1ENR UART5 enable bit
 
 .equ GPIOC,		0x48000800		@ GPIO port E register base address
 .equ GPIOD,		0x48000C00		@ GPIO port E register base address
@@ -16,7 +20,6 @@
 .equ ODR,		0x14			@ GPIO port output data register offset
 .equ AFRL,		0x20			@ GPIO alternative function high register offset
 .equ AFRH,		0x24			@ GPIO alternative function high register offset
-.equ IOPCEN, 	19				@ IO port C enable bit
 
 .equ UART4,		0x40004C00		@ UART4 peripheral register base address
 .equ UART5,		0x40005000 		@ UART5 peripheral register base address
@@ -28,8 +31,6 @@
 .equ USART_RDR, 0x24			@ Receive data register offset
 .equ USART_TDR, 0x28			@ Transmit data register offset
 
-.equ UART4EN, 	19				@ UART4 enable bit
-.equ UART5EN, 	20				@ UART5 enable bit
 .equ UART_UE,	0				@ Enable bit for the entire UART
 .equ UART_RE,	2				@ Enable bit for receiving
 .equ UART_TE,	3				@ Enable bit for transmitting
@@ -88,7 +89,7 @@ setup_uart4_rx:					@ PC11
 	@ Enable peripheral clock register
 	LDR R0, =RCC
 	LDR R1, [R0, #APB1ENR] 		@ Load the original value from register
-	ORR R1, 1 << UART4EN  		@ Apply the bitmask to bit 19 (UART4 enable)
+	ORR R1, 1 << UART4_EN  		@ Apply the bitmask to bit 19 (UART4 enable)
 	STR R1, [R0, #APB1ENR] 		@ Store masked value into enable peripheral clocks register
 
 	@ Set PC10-11 to alternative function mode (10)
@@ -129,7 +130,7 @@ setup_uart5_tx:					@ PC12
 	@ Enable peripheral clock register
 	LDR R0, =RCC
 	LDR R1, [R0, #APB1ENR] 		@ Load the original value from register
-	ORR R1, 1 << UART5EN		@ Apply the bitmask to bit 20 (UART5EN enable)
+	ORR R1, 1 << UART5_EN		@ Apply the bitmask to bit 20 (UART5EN enable)
 	STR R1, [R0, #APB1ENR] 		@ Store masked value into enable peripheral clocks register
 
 	@ Set PC12 and PD2 to alternative function mode (10)
