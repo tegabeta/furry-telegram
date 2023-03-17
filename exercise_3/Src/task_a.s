@@ -65,7 +65,7 @@ setup :
 	STR R1, [R0, MODER]			@ Store mask to mode register
 
 	@ Set Baud rate
-	LDR R0, =UART5				@ Set base address of the "UART4 setup" register
+	LDR R0, =UART5				@ Set base address of the UART register
 	LDR R1, =BAUD_VAL			@ Load manually calculated value
 	STRH R1, [R0, #USART_BRR] 	@ Store value in low half-word
 
@@ -80,14 +80,14 @@ tx_loop:
 	LDR R3, =tx_str				@ Load pointer to first char in string
 	LDR R4, =tx_len				@ Load pointer to string length
 	LDR R4, [R4]				@ Load value of string length
-	BL transmit					@ Transmit string
 
-	B tx_loop					@ Restart tranmitting
+	@ Comment out for Part C
+	SUB R4, #1
 
 transmit:
-	BL delay					@ Pause before repeating message (to accomplish 1000 Hz)
+	BL delay					@ Pause before sending next char (to accomplish 1000 Hz)
 
-	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
+	LDR R1, [R0, USART_ISR] 	@ Load current UART interrupt status
 	ANDS R1, 1 << UART_TXE 		@ Bitmask byte ready flag bit
 	BEQ transmit 				@ Wait until byte ready to read flag raised
 
@@ -95,13 +95,8 @@ transmit:
 	STRB R5, [R0, USART_TDR]	@ Store byte in transmit data register
 	SUBS R4, #1					@ Decrement transmission length (remaining)
 
-	BGT transmit				@ If transmission length >0, transmit next character
-
-	@ Part C
-	@LDRB R5, =0x00				@ Message transmitted, now send null. Load null terminator
-	@STRB R5, [R0, USART_TDR]	@ Store byte in transmit data register
-
-	BX LR 						@ Return to tranmission loop
+	BPL transmit				@ If transmission length >0, transmit next character
+	B tx_loop
 
 delay:
 	LDR R6, =0x1F40				@ Set delay counter (8000)

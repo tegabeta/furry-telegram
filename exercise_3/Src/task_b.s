@@ -41,11 +41,11 @@ rx_loop:
 
 	LDR R1, [R0, USART_ISR] 	@ Load current UART5 interrupt status
 
-	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
-	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
-
 	TST R1, 1 << UART_ORE | 1 << UART_FE	@ Test for frame error or overrun error
 	BNE clear_errors			@ If either error triggered, go to clear
+
+	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
+	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
 
 	LDRB R3, [R0, USART_RDR]	@ Load the lowest byte from read data register
 
@@ -75,7 +75,7 @@ get_next_byte:
 	ORR R1, 1 << UART_RXFRQ		@ Mask read data flush request bit; confirm new byte ready to read
 	STR R1, [R0, USART_RQR]		@ Store masked request register value to enact change
 
-	B rx_loop					@ Why GT?
+	B rx_loop					@ Restart receiving loop
 
 setup:
 	@ Enable GPIO clocks
