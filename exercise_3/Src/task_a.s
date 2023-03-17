@@ -99,7 +99,9 @@ transmit:
 	B tx_loop
 
 delay:
-	LDR R6, =0x1F40				@ Set delay counter (8000)
+	@LDR R6, =0x1F40			@ Set delay counter (8000 / 1000Hz)
+	@LDR R6, =0x13880			@ Set delay counter (80 000 / 100Hz)
+	LDR R6, =0xC3500			@ Set delay counter (800 000 / 10Hz)
 
 delay_loop:
 	SUBS R6, #1					@ Decrement delay counter

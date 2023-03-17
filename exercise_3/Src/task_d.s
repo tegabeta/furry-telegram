@@ -7,10 +7,6 @@
 
 #include "exercise_3_defines.s"
 
-.align
-tx_buffer: .space 64 			@ Initialise buffer ??Why this size
-tx_buffer_size: .byte 63		@ Set buffer size (space-1, leaving room for null char)
-
 .text
 
 task_d:
