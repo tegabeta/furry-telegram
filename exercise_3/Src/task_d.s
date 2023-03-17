@@ -109,7 +109,7 @@ rx_loop:
 	BNE clear_errors			@ If either error triggered, go to clear
 
 	TST R1, 1 << UART_RXNE 		@ Check a new byte is ready to be read
-	BEQ rx 						@ If no new byte is avaliable, restart loop - dont continue
+	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
 
 	LDRB R3, [R0, USART_RDR]	@ Load the lowest byte from read data register
 	BL forward_byte				@ Foward byte to PC12 (UART5)
@@ -121,7 +121,7 @@ clear_errors:
 	ORR R1, 1 << UART_ORECF | 1 << UART_FECF	@ Mask current value with overrun and frame error clear flags
 	STR R1, [R0, USART_ICR] 	@ Store masked value to enact change
 
-	B rx						@ Return to wait on byte
+	B rx_loop					@ Return to wait on byte
 
 get_next_byte:
 	LDR R1, [R0, USART_RQR] 	@ Load current request register values
