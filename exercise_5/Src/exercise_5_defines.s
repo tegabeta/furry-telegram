@@ -1,12 +1,14 @@
 .equ RCC,			0x40021000		@ Resetting and clocks control register base address
 .equ AHBENR,		0x14			@ Port clock enable register offset
 .equ APB1ENR,		0x1C			@ Enable peripheral clocks register offset
+.equ IOPAEN,		17				@ IO port A enable bit
 .equ IOPCEN, 		19				@ IO port C enable bit
 .equ IOPDEN, 		20				@ IO port D enable bit
 .equ IOPEEN,		21				@ IO port E enable bit
 .equ UART4_EN, 		19				@ APB1ENR UART4 enable bit
 .equ UART5_EN, 		20				@ APB1ENR UART5 enable bit
 
+.equ GPIOA,			0x48000000		@ GPIO port A register base address
 .equ GPIOC,			0x48000800		@ GPIO port E register base address
 .equ GPIOD,			0x48000C00		@ GPIO port E register base address
 .equ GPIOE,			0x48001000		@ GPIO port E register base address

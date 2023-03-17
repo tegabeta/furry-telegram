@@ -6,7 +6,9 @@
 # Add inputs and outputs from these tool invocations to the build variables 
 S_SRCS += \
 ../Src/board_a.s \
-../Src/exercise_3_defines.s 
+../Src/board_b.s \
+../Src/board_c.s \
+../Src/exercise_5_defines.s 
 
 C_SRCS += \
 ../Src/main.c \
@@ -15,14 +17,18 @@ C_SRCS += \
 
 OBJS += \
 ./Src/board_a.o \
-./Src/exercise_3_defines.o \
+./Src/board_b.o \
+./Src/board_c.o \
+./Src/exercise_5_defines.o \
 ./Src/main.o \
 ./Src/syscalls.o \
 ./Src/sysmem.o 
 
 S_DEPS += \
 ./Src/board_a.d \
-./Src/exercise_3_defines.d 
+./Src/board_b.d \
+./Src/board_c.d \
+./Src/exercise_5_defines.d 
 
 C_DEPS += \
 ./Src/main.d \
@@ -39,7 +45,7 @@ Src/%.o Src/%.su: ../Src/%.c Src/subdir.mk
 clean: clean-Src
 
 clean-Src:
-	-$(RM) ./Src/board_a.d ./Src/board_a.o ./Src/exercise_3_defines.d ./Src/exercise_3_defines.o ./Src/main.d ./Src/main.o ./Src/main.su ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su
+	-$(RM) ./Src/board_a.d ./Src/board_a.o ./Src/board_b.d ./Src/board_b.o ./Src/board_c.d ./Src/board_c.o ./Src/exercise_5_defines.d ./Src/exercise_5_defines.o ./Src/main.d ./Src/main.o ./Src/main.su ./Src/syscalls.d ./Src/syscalls.o ./Src/syscalls.su ./Src/sysmem.d ./Src/sysmem.o ./Src/sysmem.su
 
 .PHONY: clean-Src
 

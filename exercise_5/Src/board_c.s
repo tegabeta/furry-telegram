@@ -114,6 +114,3 @@ setup_LEDS:
 	STRH R2, [R0, #MODER + 2] 	@ Store value in high-halfword (pins 8-15)
 
 	BX LR
-
-stop_rx:
-
