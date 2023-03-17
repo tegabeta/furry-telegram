@@ -1,4 +1,5 @@
 # furry-telegram
+-
 
 **furry-telegram • Group 4**
 
@@ -36,7 +37,11 @@ checks the char must be a constonant and is then made lower case.
 
 *Task C*
 
-
+*Testing processes*
+- A premade plan for testing before the code is written is important to ensure that any edge cases are met, and the program
+fully satisfys the design brief. The plan includes testcases of different inputs to each of the tasks that are abnormal,
+ensuring the code can deal with all inputs. Examples of these testcases is inputting non-alphabetical strings, empty strings,
+and extremely long strings
 
 **Exercise 2:**
 
@@ -46,3 +51,6 @@ _Roles:_
 - Leon Ortega • debugging
 
 _Description:_
+
+
+
