@@ -1,4 +1,5 @@
 # furry-telegram
+-
 
 **furry-telegram • Group 4**
 
@@ -46,3 +47,8 @@ _Roles:_
 - Leon Ortega • debugging
 
 _Description:_
+
+
+*Testing processes*
+--
+
