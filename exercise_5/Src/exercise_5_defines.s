@@ -3,13 +3,16 @@
 .equ APB1ENR,		0x1C			@ Enable peripheral clocks register offset
 .equ IOPCEN, 		19				@ IO port C enable bit
 .equ IOPDEN, 		20				@ IO port D enable bit
+.equ IOPEEN,		21				@ IO port E enable bit
 .equ UART4_EN, 		19				@ APB1ENR UART4 enable bit
 .equ UART5_EN, 		20				@ APB1ENR UART5 enable bit
 
 .equ GPIOC,			0x48000800		@ GPIO port E register base address
 .equ GPIOD,			0x48000C00		@ GPIO port E register base address
+.equ GPIOE,			0x48001000		@ GPIO port E register base address
 .equ MODER,			0x00			@ GPIO port mode register offset
 .equ OSPEEDR,		0x08			@ GPIO output speed register offset
+.equ IDR,			0x10			@ GPIO port input data register offset
 .equ ODR,			0x14			@ GPIO port output data register offset
 .equ AFRL,			0x20			@ GPIO alternative function high register offset
 .equ AFRH,			0x24			@ GPIO alternative function high register offset
@@ -38,4 +41,4 @@
 .equ UART_CMF,		17				@ Character match flag bit
 .equ UART_CMCF, 	17				@ Character match flag clear bit
 
-.equ BAUD_VAL,0x46			@ Manually calculated value to set baud rate of 1000
+.equ BAUD_VAL,		0x46			@ Manually calculated value to set baud rate of 8 kHz

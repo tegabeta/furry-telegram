@@ -31,7 +31,7 @@ int main(void)
 {
 //	board_a();
 //	board_b();
-//	board_c();
+	board_c();
 
     /* Loop forever */
 	for(;;);
