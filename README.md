@@ -36,12 +36,16 @@ and the loop will continue to the next letter. if none of the vowel conditions a
 checks the char must be a constonant and is then made lower case.
 
 *Task C*
+- 
 
 *Testing processes*
 - A premade plan for testing before the code is written is important to ensure that any edge cases are met, and the program
 fully satisfys the design brief. The plan includes testcases of different inputs to each of the tasks that are abnormal,
 ensuring the code can deal with all inputs. Examples of these testcases is inputting non-alphabetical strings, empty strings,
-and extremely long strings
+and long strings. In addition to this, further specific testcases were built for each task A,B and C to seperatly test their
+functionality. The output of each of these programs was observed by setting a breakpoint right before the end of each program 
+and using the memory viewer to view the edited strings. Viewing these strings allowed us to confirm functionality in the programs
+and rectify any errors.
 
 **Exercise 2:**
 
