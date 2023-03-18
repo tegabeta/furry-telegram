@@ -8,8 +8,8 @@
 #include "exercise_5_defines.s"
 
 .align
-tx_str: .asciz "what"
-tx_len: .byte 10
+tx_str: .asciz "Hello World!"
+tx_len: .byte 12
 
 .text
 
@@ -36,24 +36,26 @@ setup_BTTN:
 
 	BX LR
 
+tx_loop:
+	LDR R2, =tx_str				@ Load pointer to start of transmission string
+	LDR R5, =tx_len				@ Load pointer to transmission length
+	LDR R5, [R5]				@ Load value of transmission length
+	SUB R5, #1					@ To use MI branching condition
+
 tx_byte:
+	SUBS R5, #1					@ Decrement transmission length
+	BMI tx_loop					@ If transmission length <0 reload string
+
 	LDRB R3, [R2]  				@ Load value pointed to by R2 into R3
-	LDRB R4, [R2], #1				@ Load value pointed to by R2 into R4 then increment pointer
-
-	@ CMP R3,0x00    				@ Check if null terminator reached
-	@ BEQ done       				@ If null terminator reached, end program
-
-	@ Apply map: Reading CCW from N on the STM, the LEDs represent the ASCII encoding of the character in binary (achieved with left-bitshift with wrapping).
-	LSR R4, #6					@ Move MSB to LSB position
-	LSL R3, #2					@ Bit-shift left (set MSB to align with North on board)
-	ORR R3, R4 					@ Set new LSB to original MSB (or vice versa); achieving wrap around of otherwise lost bit
+	LDRB R4, [R2], #1			@ Load value pointed to by R2 into R4 then increment pointer
 
 	LDR R0, =GPIOE
 	STRB R3, [R0, #ODR + 1] 	@ Store char to highbyte of GPIOE_ODR
 	BL transmit
 
-	LDR R0, =GPIOA
 	BL delay					@ Cycle through too many letters on button press otherwise
+
+	LDR R0, =GPIOA
 	B wait_on_button			@ Wait for button press before loading next char
 
 wait_on_button:
