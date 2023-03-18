@@ -58,11 +58,15 @@ _Roles:_
 
 _Description:_
 
-Excercise 2 used the digital I/O functionality of the board, using the button as input and LED's as output to complete various
-different tasks.
+- Excercise 2 used the digital I/O functionality of the board, using the button as input and LED's as output to complete various
+different tasks. Each program must begin with the initialisation of the GPIOE clock and setting the LED pins to output mode so they 
+can be used to display information
 
 *Task A*
-- Task A 
+- Task A begins with the initialisation of the clock and LED pins, then the rotation direction and number of LED's to rotated are 
+loaded in. After this, the 8 bit binary LED state int is created corresponding to whether each LED is on or off. Then bit shifts left or right
+are used to change the LED state depending on whether the roation should be CW or CCW. Finally the shift_done function is called after 8 ticks
+to confirm that the rotation works properly.
 
 
 *Task B*
