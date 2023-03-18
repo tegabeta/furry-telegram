@@ -13,9 +13,9 @@
 **Exercise 1:**
 
 _Roles:_
-- Angus McLean • base function coding
-- Joshua Novick • code assistance
-- Leon Ortega • debugging
+- Angus McLean • String verification
+- Joshua Novick • Task B
+- Leon Ortega • Task C
 
 _Description:_
 
@@ -36,7 +36,9 @@ and the loop will continue to the next letter. if none of the vowel conditions a
 checks the char must be a constonant and is then made lower case.
 
 *Task C*
-- 
+- Task C again begins by running the checks on the string. after that it loops through each char in the string, checking for
+a '.'. If one is passed, a capitalised flag is raised, and the char in the next iteration of the loop will be set to uppercase
+using the same processas in task A.
 
 *Testing processes*
 - A premade plan for testing before the code is written is important to ensure that any edge cases are met, and the program
@@ -56,5 +58,13 @@ _Roles:_
 
 _Description:_
 
+Excercise 2 used the digital I/O functionality of the board, using the button as input and LED's as output to complete various
+different tasks.
 
+*Task A*
+- Task A 
+
+
+*Task B*
+*Task C*
 
