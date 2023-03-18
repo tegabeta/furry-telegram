@@ -28,10 +28,6 @@ rx_loop:
 	BEQ rx_loop 				@ If no new byte is avaliable, restart loop - dont continue
 
 	LDRB R3, [R0, USART_RDR]	@ Load the lowest byte from read data register
-
-	LSR R4,#6					@ Apply mapping: Move MSB to LSB position
-	LSL R3,#2					@ Bit-shift left (set MSB to align with North on board)
-	ORR R3,R4 					@ Set new LSB to original MSB (or vice versa); achieving wrap around of otherwise lost bit
 	STRB R3, [R2, #ODR + 1]		@ Store byte to LED output data register
 
 	B get_next_byte
