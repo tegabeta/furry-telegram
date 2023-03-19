@@ -8,7 +8,7 @@
 #include "definitions2.s"
 delay_time: .word 0x2000			@ Delay time (in milliseconds)
 
-.equ PRESCALER_VALUE, 0x80		@ Prescaler value (between 0x1-0x10000)
+.equ PRESCALER_VALUE, 0x800		@ Prescaler value (between 0x1-0x10000)
 
 .text
 @ define text
@@ -31,8 +31,7 @@ task_a2:
 	STR R1, [R0, TIM_CR1] 			@ Store R1 (1) in R0 (TIM2) + TIM_CR1 (control register 1 register offset)
 									@ ; enables counter
 
-	@ store a value for the prescaler
-	LDR R0, =TIM2					@ Loads the base address for the timer
+
 	MOV R1, #PRESCALER_VALUE 		@ Puts a prescaler in R1
 	STR R1, [R0, TIM_PSC] 			@ Store R1 (prescaler) in R0 (TIM2) + TIM_PSC (prescaler register offset)
 									@ ; sets the prescaler value

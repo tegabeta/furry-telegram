@@ -36,7 +36,9 @@
 .equ TIM2EN, 0
 .equ UG, 0
 .equ CEN, 0
+.equ CC1E, 0
 .equ DIR, 4
+.equ ARPE, 7
 
 @ offsets for TIM2, TIM3, and TIM4
 .equ TIM_CR1, 0x00		@ register offset for timer control registers
