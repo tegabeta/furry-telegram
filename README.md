@@ -11,6 +11,7 @@
 
 
 **Exercise 1:**
+--
 
 _Roles:_
 - Angus McLean • String verification
@@ -50,6 +51,7 @@ and using the memory viewer to view the edited strings. Viewing these strings al
 and rectify any errors.
 
 **Exercise 2:**
+--
 
 _Roles:_
 - Angus McLean • base function coding
@@ -68,7 +70,17 @@ loaded in. After this, the 8 bit binary LED state int is created corresponding t
 are used to change the LED state depending on whether the roation should be CW or CCW. Finally the shift_done function is called after 8 ticks
 to confirm that the rotation works properly.
 
-
 *Task B*
-*Task C*
+- Task B follows the same intialisation of the clock and LED pins as done in task A. Following this, After this, the binary reading CCW from N 
+on the STM, the LEDs represent the ASCII encoding of the character in binary (achieved with left-bitshift with wrapping). This method ensures
+every char will have a unique LED pattern.
 
+*Task C*
+- Task C follows a very similar method to task B although for this application, begining with the same initialisation, although the user input button is also initiated by setting PA0 to input mode.The program then loops through a string which contains every letter in the alphabet, with the user input button
+causing the loop to iterate. Additionally the program checks if it is at the end of the string on each iteration, if so it will recycle back to the begining.
+
+*Testing Processes*
+- Excercise 2 is quite simple to test as each task has a well defined outcome that can be viewed physically on the discovery board. Each program should be tested
+for the case of incorrect inputs, such as non-alphabetical or null inputs. Additionally task C includes non-preprogammed input in the form of the user button.
+Hence it should be tested one press of the button causes exactly one loop iteration by viewing affirming the LED ASCII code. Additionally it should be confirmed
+that the program acts expectedly when the button is held, pressed rapidly or pressed very softly.
