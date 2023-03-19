@@ -150,7 +150,13 @@ and pointer increment as task A. the transmitted bytes are then stored in the tr
 <br>
 
 *Testing Processes*
-- blah
+- Testing for excercise 4 is difficult as to test for transmission, both task A and task B must be working correctly, and if an error occurs it will likley be 
+unclear whether it was the tx file or the rx file which failed. Additionally, the transmission requires both boards to be running at the same baud rate and if the 
+debugger is being used to step through the transmission file, it will not be transmitting at the correct rate and cause an error to be raised. In order to get 
+around this, breakpoints were set at the point in the file where the string was supposed to be fully read. At this point the program would pause, and it could be 
+confirmed that the correct data was transferred. This method was useful in conirming the functionality of the programs, although it was not very good at rectifying
+what the problem was when the expected outcome was not met. To get around this we compared our code to verifyed code from other sources and was able to fix the 
+bugs.
 
 
 <br>
