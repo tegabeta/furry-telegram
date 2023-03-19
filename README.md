@@ -29,6 +29,8 @@ these checks include ensuring the char is within the range of ascii letters in u
 the program will skip that char and continue to the next one. Additionally the program will check for the null 
 terminator charachter, in which case the program will end as the end of the string has been met
 
+<br>
+
 *Task A*
  - after completing the checks, the program will perfrom a bitflip on the 3rd MSB by and'ing the char with 0b11011111
 this set the charachter to uppercase if it is lowercase and have no change if it is already uppercase, completing the task
@@ -43,6 +45,8 @@ checks the char must be a constonant and is then made lower case.
 - Task C again begins by running the checks on the string. after that it loops through each char in the string, checking for
 a '.'. If one is passed, a capitalised flag is raised, and the char in the next iteration of the loop will be set to uppercase
 using the same processas in task A.
+
+<br>
 
 *Testing processes*
 - A premade plan for testing before the code is written is important to ensure that any edge cases are met, and the program
@@ -68,6 +72,7 @@ _Description:_
 - Excercise 2 used the digital I/O functionality of the board, using the button as input and LED's as output to complete various
 different tasks. Each program must begin with the initialisation of the GPIOE clock and setting the LED pins to output mode so they 
 can be used to display information
+<br>
 
 *Task A*
 - Task A begins with the initialisation of the clock and LED pins, then the rotation direction and number of LED's to rotated are 
@@ -84,6 +89,7 @@ every char will have a unique LED pattern.
 - Task C follows a very similar method to task B although for this application, begining with the same initialisation, although the user input button is also
 initiated by setting PA0 to input mode.The program then loops through a string which contains every letter in the alphabet, with the user input button
 causing the loop to iterate. Additionally the program checks if it is at the end of the string on each iteration, if so it will recycle back to the begining.
+<br>
 
 *Testing Processes*
 - Excercise 2 is quite simple to test as each task has a well defined outcome that can be viewed physically on the discovery board. Each program should be tested
@@ -116,11 +122,13 @@ _Description:_
 
 To consistently manage all variables, the `excercise_3_defines.s` file is imported into each file to have consistant variable names and values.
 
+<br>
+
 *Task A*
 - Task A follows the common initialisation process outlined above with the `setup` function, following this, the `tx_loop` function loads both a pointer to the
 string and the length of the string to be transmitted into the register, then `transmit` loops through the string, checks the char is ready to be transmitted,
 increments to the next byte in the string, stores it in the transmit data register and decrements the remaining transmission length. After this process, the
-program checks if the transmission length is above zero, if so it repeats the transmission loop, but if not it branches to the `tx_loop`.
+program checks if the transmission length is above zero, if so it has a delay, then repeats the transmission loop, but if not it branches to the `tx_loop`.
 
 *Task B*
 - Task B starts with the same `setup` function, and then follows a similar form to task A. The `rx_loop` function loads a pointer to the location where the 
@@ -129,10 +137,21 @@ are present the function checks if a new byte is ready to be read, and if so rea
 checked again. Once the byte is read, the counter is incremented and it is checked whether or not this value matches the length of the string. If not, the next 
 byte is read, although if so the file branches back to `rx_loop`, reading the string again.
 
-
 *Task C*
+- Task C simply transmitts a string exaclty how is done in task A, after this the file recieves a string and adds on a check for the terminating charachter (end of string) in the `rx_loop` after this value is reached the file stops receiving by branching to `rx_stop`.
 
 *Task D*
+- Task D runs the same function, although this function is for UART5, so it must aswell run a slightly variated function (same process, different const's) to 
+initiate UART4. Once the ports are initialised, the `rx_loop` function runs the same error tests as task B, then forwards the byte to UART5 (PC12)
+
+- next, in the `task_d_test.s`, the `tx_loop` function loads the same data into the register as task A, after this the `transmit` function completes the same check 
+and pointer increment as task A. the transmitted bytes are then stored in the transmit_data register (`USART_TDR`), a delay occurs and the loop repeats
+
+<br>
+
+*Testing Processes*
+- blah
+
 
 <br>
 <br>
