@@ -1,5 +1,6 @@
 # furry-telegram
 -
+<br>
 
 **furry-telegram • Group 4**
 
@@ -9,8 +10,10 @@
 - Joshua Novick • jnov2494
 - Leon Ortega • lort4112
 
+<br>
+<br>
 
-**Exercise 1:**
+**Exercise 1: Memory and pointers**
 --
 
 _Roles:_
@@ -49,8 +52,10 @@ and long strings. In addition to this, further specific testcases were built for
 functionality. The output of each of these programs was observed by setting a breakpoint right before the end of each program 
 and using the memory viewer to view the edited strings. Viewing these strings allowed us to confirm functionality in the programs
 and rectify any errors.
+<br>
+<br>
 
-**Exercise 2:**
+**Exercise 2: Digital I/O**
 --
 
 _Roles:_
@@ -76,7 +81,8 @@ on the STM, the LEDs represent the ASCII encoding of the character in binary (ac
 every char will have a unique LED pattern.
 
 *Task C*
-- Task C follows a very similar method to task B although for this application, begining with the same initialisation, although the user input button is also initiated by setting PA0 to input mode.The program then loops through a string which contains every letter in the alphabet, with the user input button
+- Task C follows a very similar method to task B although for this application, begining with the same initialisation, although the user input button is also
+initiated by setting PA0 to input mode.The program then loops through a string which contains every letter in the alphabet, with the user input button
 causing the loop to iterate. Additionally the program checks if it is at the end of the string on each iteration, if so it will recycle back to the begining.
 
 *Testing Processes*
@@ -84,3 +90,73 @@ causing the loop to iterate. Additionally the program checks if it is at the end
 for the case of incorrect inputs, such as non-alphabetical or null inputs. Additionally task C includes non-preprogammed input in the form of the user button.
 Hence it should be tested one press of the button causes exactly one loop iteration by viewing affirming the LED ASCII code. Additionally it should be confirmed
 that the program acts expectedly when the button is held, pressed rapidly or pressed very softly.
+<br>
+<br>
+
+**Excercise 3: Serial communication**
+--
+
+_Roles:_
+- Angus McLean • Setup and tx
+- Joshua Novick • rx and testing
+- Leon Ortega • debugging
+
+_Description:_
+-Excercise 3 uses UART5 on the discovery board to transmit a string of charachters from one device to another. In order for transmission, both boards must be initialised in the same fashion, with the same variables. The common initialisation process between both tx and rx devices is as follows.
+
+1. Set alternative function - GPIOx, AFRH (0x24) to 0101
+2. Enable GPIO port clock - RCC (0x40021000), AHEBNR (0x14), bit 17/18/…/21 to 1
+3. Enable GPIO port high speed - GPIOx, OSPEEDR (0x08) to 11
+4. Enable peripheral clock register - RCC (0x40021000), APB1ENR (0x1C), bit 19, to 1
+5. Set pin to alternative function mode - GPIOx, MODER (0x00) to 10
+6. Set Baud rate - USART (0x40004C00), BRR (0x0c) to:
+7. Set USART control register 1 (CR1) - USART (0x40004C00), CR1 (0x00), bits 15-0:
+8. Enable transmit and receive -  USART (0x40004C00), CR1 (0x00), bits 2 and 3 to 1
+9. Enable USART - USART (0x40004C00), CR1 (0x00), bit 0 to 1
+
+To consistently manage all variables, the `excercise_3_defines.s` file is imported into each file to have consistant variable names and values.
+
+*Task A*
+- Task A follows the common initialisation process outlined above with the `setup` function, following this, the `tx_loop` function loads both a pointer to the
+string and the length of the string to be transmitted into the register, then `transmit` loops through the string, checks the char is ready to be transmitted,
+increments to the next byte in the string, stores it in the transmit data register and decrements the remaining transmission length. After this process, the
+program checks if the transmission length is above zero, if so it repeats the transmission loop, but if not it branches to the `tx_loop`.
+
+*Task B*
+- Task B starts with the same `setup` function, and then follows a similar form to task A. The `rx_loop` function loads a pointer to the location where the 
+recieved data will be stored and how much space is reserved for this data. After this, the function tests for a frame error or an overrun error. if none of these 
+are present the function checks if a new byte is ready to be read, and if so reads the byte. If any of these checks are not met, the loop is restarted and they are
+checked again. Once the byte is read, the counter is incremented and it is checked whether or not this value matches the length of the string. If not, the next 
+byte is read, although if so the file branches back to `rx_loop`, reading the string again.
+
+
+*Task C*
+
+*Task D*
+
+<br>
+<br>
+
+**Excercise 4: Hardware timers**
+--
+
+_Roles:_
+- Angus McLean • 
+- Joshua Novick • 
+- Leon Ortega • 
+
+_Description:_
+
+<br>
+<br>
+
+**Excercise 5: Intergration excercise**
+--
+
+_Roles:_
+- Angus McLean • 
+- Joshua Novick • 
+- Leon Ortega • 
+
+_Description:_
+
