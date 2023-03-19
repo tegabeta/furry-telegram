@@ -1,7 +1,7 @@
 .syntax unified
 .thumb
 
-#include "definitions.s"
+#include "definitions2.s"
 
 .global task_a
 .equ GPIOA, 0x48000000	  	@ base register for GPIOA (pa15 is the TIM2, CH1 output)
@@ -9,8 +9,9 @@
 
 .data
 @ define variables
-on_time: .word 0x10000
-off_time: .word 0x20000
+delay_time: .word 0x2000
+
+.equ PRESCALER_VALUE, 0x9999
 
 .text
 @ define text
@@ -22,66 +23,106 @@ task_a:
 	BL enable_timer2_clock
 	BL enable_peripheral_clocks
 	BL initialise_discovery_board
+	BL enable_button_input
 
 	@ start the counter running
-	LDR R0, =TIM2			@ load the base address for the timer
+	LDR R0, =TIM2				@ load the base address for the timer
 
-	MOV R1, #0x20 			@ put a prescaler in R1
-	STR R1, [R0, TIM_ARR] 	@ set the prescaler register
+	//MOV R1, #0x20 				@ put a prescaler in R1
+	//STR R1, [R0, TIM_ARR] 		@ set the prescaler register
 
-
-	MOV R1, #0b1 			@ store a 1 in bit zero for the CEN flag
-	STR R1, [R0, TIM_CR1] 	@ enable the timer
+	MOV R1, #0b1 				@ store a 1 in bit zero for the CEN flag
+	STR R1, [R0, TIM_CR1] 		@ enable the timer
 
 	@ store a value for the prescaler
-	LDR R0, =TIM2			@ load the base address for the timer
-	MOV R1, #0x80			@ put a prescaler in R1
-	STR R1, [R0, TIM_PSC] 	@ set the prescaler register
+	LDR R0, =TIM2				@ load the base address for the timer
+	MOV R1, #PRESCALER_VALUE	@ put a prescaler in R1
+	STR R1, [R0, TIM_PSC] 		@ set the prescaler register
 
 	BL trigger_prescaler
 
 
-pwm_loop:
+delay_set_up:
 	@ store the current light pattern (binary mask) in R7
 	LDR R7, =0b01010101 	@ load a pattern for the set of LEDs (every second one is on)
 
-	LDR R1, =on_time
+	LDR R1, =delay_time
 	LDR R1, [R1]
 
-	LDR R2, =off_time
-	LDR R2, [R2]
+	LDR R2, =PRESCALER_VALUE
+	MOV R3, #0x8000
 
-pwm_start:
+	CMP R3, R2
+
+	BGE greater_div
+	B lesser_div
+
+	//UDIV R3, R3, R2
+	//MUL R1, R1, R3
+
+	//MOV R3, #0x100
+	//UDIV R1, R1, R3
+
+greater_div:
+
+	@ If prescaler > constant
+	UDIV R3, R3, R2
+	MUL R1, R1, R3
+
+	MOV R3, #0x10
+	UDIV R1, R1, R3
+
+	B delay_button_check
+
+lesser_div:
+
+	@ If prescaler < constant
+	MOV R4, #0x10
+	UDIV R2, R2, R4
+
+	UDIV R3, R3, R2
+	MUL R1, R1, R3
+
+	MOV R3, #0x100
+	UDIV R1, R1, R3
+
+	B delay_button_check
+
+delay_button_check:
+
+	LDR R0, =GPIOE 			@ Loads the base address for GPIO Port E
+	STRB R7, [R0, #ODR + 1] @ Store this to the second byte of R0 (GPIOE) + ODR (bits 8-15)
+
+	LDR R0, =GPIOA			@ Loads the base address for GPIO Port A
+
+	LDRB R3, [R0, IDR]		@ Load the lowest byte from Port A Input Data Register
+	ANDS R3, #0x01			@ Look at bit ); check whether button is pressed
+
+	BNE delay_start			@ If pressed, start delay
+
+	B delay_button_check	@ Else, loop
+
+delay_start:
 
 	@ reset the counter
-	LDR R0, =TIM2
-	LDR R8, =0x00
-	STR R8, [R0, TIM_CNT]
+	LDR R0, =TIM2				@ Loads the base address for the timer
+	MOV R8, 0x00				@ Load 0 value into R8
+	STR R8, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
 
-	LDR R0, =GPIOE 			@ load the address of the GPIOE register into R0
-	STRB R7, [R0, #ODR + 1] @ store this to the second byte of the ODR (bits 8-15)
+	LDR R0, =GPIOE  			@ Loads the base address for GPIO Port E
+	MOV R3, 0x00				@ Move 0 value into R3
+	STRB R3, [R0, #ODR + 1] 	@ Store R3 to the second byte of R0 (GPIOE) + ODR (bits 8-15)
 
-pwm_loop_inner:
+delay_loop:
 
-	@ load the current time from the counter
-	LDR R0, =TIM2  			@ load the address of the timer 2 base address
-	LDR R6, [R0, TIM_CNT]
+	LDR R0, =TIM2  				@ Loads the base address for the timer
+	LDR R6, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
 
-	CMP R6, R1
-	BGT pwm_turned_off
+	CMP R6, R1					@ Compare R6 and R1
+	BGT delay_set_up			@ If counter above delay_time, reset
 
-	B pwm_loop_inner
+	B delay_loop				@ Else, loop
 
-pwm_turned_off:
-
-	LDR R0, =GPIOE  		@ load the address of the GPIOE register into R0
-	MOV R3, 0x00
-	STRB R3, [R0, #ODR + 1]	@ store this to the second byte of the ODR (bits 8-15)
-
-	CMP R6, R2
-	BGT pwm_start
-
-	B pwm_loop_inner
 
 trigger_prescaler:
 
@@ -139,3 +180,13 @@ initialise_discovery_board:
 	STRH R1, [R0, #MODER + 2]   @ store the new register values in the top half word representing
 								@ the MODER settings for pe8-15
 	BX LR 						@ return from function call
+
+enable_button_input:
+	LDR R0, =GPIOA
+	LDRB R1, [R0, #MODER]
+
+	AND R1, #0b11111100
+
+	STRB R1, [R0, #MODER]
+
+	BX LR
