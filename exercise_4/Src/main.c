@@ -20,6 +20,7 @@
 
 extern void task_a2();
 extern void task_a();
+extern void task_c();
 
 
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
@@ -29,7 +30,8 @@ extern void task_a();
 int main(void)
 {
 
-	task_a2();
+	//task_a2();
+	task_c();
 	//task_a();
     /* Loop forever */
 	for(;;);

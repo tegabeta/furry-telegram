@@ -6,10 +6,11 @@
 .data
 @ define variables
 #include "definitions2.s"
-delay_time: .word 0x1000			@ Delay time (in milliseconds)
+delay_time: .word 0x2000			@ Delay time (in milliseconds)
 
-.equ ARR_VALUE, 0xffffffff			@ Auto Reload Register Value | Delay Time
+.equ ARR_VALUE, 0xffffff			@ Auto Reload Register Value | Delay Time
 .equ PRESCALER_VALUE, 0x800			@ Prescaler value (between 0x1-0x10000)
+.equ BIT_MASK, 0x0000				@ Bit mask used to clear TIM_SR (rc_w0 bits)
 
 .text
 @ define text
@@ -28,11 +29,9 @@ task_c:
 	STR R1, [R0, TIM_ARR] 			@ Stores R1 (ARR) in R0 (TIM2) + TIM_ARR (auto-reload register offset)
 									@ ; sets low auto-reload overflow value
 
-	//LDR R1, #0x00
 	MOV R1, 1 << CEN | 1 << ARPE	@ Store a 1 in bit zero for the CEN flag, and bit & for the ARPE flag
 	STR R1, [R0, TIM_CR1] 			@ Store R1 (1) in R0 (TIM2) + TIM_CR1 (control register 1 register offset)
 									@ ; enables counter
-
 
 	MOV R1, #PRESCALER_VALUE 		@ Puts a prescaler in R1
 	STR R1, [R0, TIM_PSC] 			@ Store R1 (prescaler) in R0 (TIM2) + TIM_PSC (prescaler register offset)
@@ -98,32 +97,35 @@ delay_button_check:
 
 delay_start:
 
+	LDR R0, =GPIOE  			@ Loads the base address for GPIO Port E
+	MOV R3, 0x00				@ Move 0 value into R3
+	STRB R3, [R0, #ODR + 1] 	@ Store R3 to the second byte of R0 (GPIOE) + ODR (bits 8-15)
+
 	LDR R0, =TIM2				@ Loads the base address for the timer
+
+	@ reset the counter
+	MOV R8, 0x0 				@ Load 0 value into R8
+	STR R8, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
+
 
 	MOV R8, 1 << CC1E			@ Stores 1 in bit 0 for CC1E flag
 	STR R8, [R0, TIM_CCER]		@ Store R2 in address R0 (RCC) + CCER (capture/compare enable register offset)
 								@ ; enables capture/compare 1
 
-	LDR R8, =delay_time			@ Loads delay time in R8
-	STR R8, [R0, TIM_CCR1]		@ Store R2 in address R0 (RCC) + CCR1 (capture/compare register 1 offset)
-								@ ; enables capture/compare 1
+	LDR R8, =BIT_MASK			@ Loads bit_mask into R8
+	STR R8, [R0, TIM_SR]		@ Clears TIM_SR flags by storing reset value bitmask
 
-	@ reset the counter
-	MOV R8, 0x00				@ Load 0 value into R8
-	STR R8, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
-
-	MOV
+	STR R1, [R0, TIM_CCR1]		@ Store R1 in address R0 (RCC) + CCR1 (capture/compare register 1 offset)
+								@ ; sets capture/compare 1 value as delay time
 
 delay_loop:
 
+	LDR R7, [R0, TIM_SR]		@ Check TIM_SR flags
 
-	BGT delay_set_up			@ If counter above delay_time, reset and check for button input
+	CMP R7, R8					@ Compare flags with 0 value in R8
+
+	BGT delay_set_up			@ If TIM_SR flags raised, reset and check for button input
 	B delay_loop				@ Else, loop
-
-
-
-
-
 
 
 timer2_clock_enable:
