@@ -23,11 +23,12 @@ _Roles:_
 
 _Description:_
 
-a common testing process of the input string is run for all three tasks in excercise one.
-this testing process works by looping through each char in the input string and running multiple checks on it
-these checks include ensuring the char is within the range of ascii letters in upper case and lower case. if not, 
-the program will skip that char and continue to the next one. Additionally the program will check for the null 
-terminator charachter, in which case the program will end as the end of the string has been met
+
+Each task of exercise 1 has a common structure:
+1. Iterate over each character in predefined string in `loop` function
+2. Ensure character falls under target ASCII ranges (alphabetical) in `check_is_alpha` function
+3. Apply task-specific operation(s)
+4. Repeat until NULL is reached
 
 <br>
 
