@@ -17,7 +17,7 @@
 --
 
 _Roles:_
-- Angus McLean • String verification
+- Angus McLean • Alphabetic Check • Task A
 - Joshua Novick • Task B
 - Leon Ortega • Task C
 
