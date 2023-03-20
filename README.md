@@ -1,5 +1,5 @@
 # furry-telegram
--
+
 <br>
 
 **furry-telegram • Group 4**
@@ -29,6 +29,8 @@ Each task of exercise 1 has a common structure:
 2. Ensure character falls under target ASCII ranges (alphabetical) in `check_is_alpha` function
 3. Apply task-specific operation(s)
 4. Repeat until NULL is reached
+
+_Note_: task-specific operations all utilise the 3rd MSB to 0 for upper-case and 1 for lower-case, set using bitmasks.
 
 <br>
 
@@ -64,7 +66,7 @@ and rectify any errors.
 --
 
 _Roles:_
-- Angus McLean • base function coding
+- Angus McLean • setup functions
 - Joshua Novick • code assistance
 - Leon Ortega • debugging
 
@@ -76,10 +78,12 @@ can be used to display information
 <br>
 
 *Task A*
-- Task A begins with the initialisation of the clock and LED pins, then the rotation direction and number of LED's to rotated are 
-loaded in. After this, the 8 bit binary LED state int is created corresponding to whether each LED is on or off. Then bit shifts left or right
-are used to change the LED state depending on whether the roation should be CW or CCW. Finally the shift_done function is called after 8 ticks
-to confirm that the rotation works properly.
+
+1. Setup GPIO in `setup`
+2. Convert decimal to binary 'tally' (eg. 3 converts to 0b00000111) for binary values of each LED output in `add_leds`
+3. Enter `loop` for bitshifting left or right repeatedly to achieve rotation effect
+4. Bits are shifted based on `CCW` variable. If `0` shifted left for CW, `1` shifted right for CCW. Shifting occurs with 'wrap around' (eg 0b1100 'left-shifted' to 0b1001) to 'loop' bits to the beginning to achieve the rotation effect
+5. Delay before next bitshift for demonstration purposes (so LED changes occur at a noticable rate) in `delay`
 
 *Task B*
 - Task B follows the same intialisation of the clock and LED pins as done in task A. Following this, After this, the binary reading CCW from N 
