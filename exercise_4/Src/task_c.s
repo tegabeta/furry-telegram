@@ -9,8 +9,9 @@
 
 delay_time: .word 0x1000			@ Delay time (in milliseconds)
 
-.equ ARR_VALUE, 0xffffffff			@ Auto Reload Register Value | Delay Time
+.equ ARR_VALUE, 0xffffff			@ Auto Reload Register Value | Delay Time
 .equ PRESCALER_VALUE, 0x800			@ Prescaler value (between 0x1-0x10000)
+.equ BIT_MASK, 0x0000				@ Bit mask used to clear TIM_SR (rc_w0 bits)
 
 .text
 
@@ -25,7 +26,7 @@ task_c:
 	MOV R1, #ARR_VALUE 				@ Stores ARR Value in R1
 	STR R1, [R0, TIM_ARR] 			@ Stores R1 (ARR) in R0 (TIM2) + TIM_ARR (auto-reload register offset)
 									@ ; sets low auto-reload overflow value
-	//LDR R1, #0x00
+
 	MOV R1, 1 << CEN | 1 << ARPE	@ Store a 1 in bit zero for the CEN flag, and bit & for the ARPE flag
 	STR R1, [R0, TIM_CR1] 			@ Store R1 (1) in R0 (TIM2) + TIM_CR1 (control register 1 register offset)
 									@ ; enables counter
@@ -85,13 +86,17 @@ delay_button_check:
 delay_start:
 	LDR R0, =TIM2				@ Loads the base address for the timer
 
+	@ reset the counter
+	MOV R8, 0x0 				@ Load 0 value into R8
+	STR R8, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
+
+
 	MOV R8, 1 << CC1E			@ Stores 1 in bit 0 for CC1E flag
 	STR R8, [R0, TIM_CCER]		@ Store R2 in address R0 (RCC) + CCER (capture/compare enable register offset)
 								@ ; enables capture/compare 1
 
-	LDR R8, =delay_time			@ Loads delay time in R8
-	STR R8, [R0, TIM_CCR1]		@ Store R2 in address R0 (RCC) + CCR1 (capture/compare register 1 offset)
-								@ ; enables capture/compare 1
+	LDR R8, =BIT_MASK			@ Loads bit_mask into R8
+	STR R8, [R0, TIM_SR]		@ Clears TIM_SR flags by storing reset value bitmask
 
 	@ reset the counter
 	MOV R8, 0x00				@ Load 0 value into R8
@@ -110,7 +115,11 @@ delay_loop:
 	LDR R8, [R0, TIM_CNT]
 	CMP R8, R1
 
-	BGT delay_set_up			@ If counter above delay_time, reset and check for button input
+	@LDR R7, [R0, TIM_SR]		@ Check TIM_SR flags @what is this
+
+	CMP R7, R8					@ Compare flags with 0 value in R8
+
+	BGT delay_set_up			@ If TIM_SR flags raised, reset and check for button input
 	B delay_loop				@ Else, loop
 
 timer2_clock_enable:
@@ -162,4 +171,3 @@ trigger_prescaler:
 								@ ; resets timer 2 clock
 
 	BX LR 						@ return
-

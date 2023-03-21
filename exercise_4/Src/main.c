@@ -30,10 +30,16 @@ extern void task_c();
 int main(void)
 {
 
+<<<<<<< HEAD
 //	task_a();
 //	task_a2();
 	task_c();
 
+=======
+	//task_a2();
+	task_c();
+	//task_a();
+>>>>>>> d04b9729680724ee543763b0ce23199b5aacf503
     /* Loop forever */
 	for(;;);
 }
