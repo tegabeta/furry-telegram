@@ -5,14 +5,9 @@
 
 .data
 
-.equ RCC,0x40021000			@ Resetting and clocks control register base address
-.equ AHBENR,0x14			@ Port clock enable register offset
+#include "exercise_2_defines.s"
 
-.equ GPIOE,0x48001000		@ GPIO port E register base address
-.equ MODER,0x00				@ GPIO port mode register offset
-.equ ODR,0x14				@ GPIO port output data register offset
-
-.equ CHAR,0x6F				@ ASCII character in hex to represent ('o')
+.equ CHAR, 0x6F				@ ASCII character in hex to represent ('o')
 
 .text
 

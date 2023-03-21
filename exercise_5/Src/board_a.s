@@ -48,6 +48,10 @@ tx_byte:
 
 	LDRB R3, [R2]  				@ Load value pointed to by R2 into R3
 	LDRB R4, [R2], #1			@ Load value pointed to by R2 into R4 then increment pointer
+	@ Apply encoding, read from North counter clockwise
+	LSR R4, #6					@ Move MSB to LSB position
+	LSL R3, #2					@ Bit-shift left (set MSB to align with North on board)
+	ORR R3, R4 					@ Set new LSB to original MSB (or vice versa); achieving wrap around of otherwise lost bit
 
 	LDR R0, =GPIOE
 	STRB R3, [R0, #ODR + 1] 	@ Store char to highbyte of GPIOE_ODR

@@ -29,8 +29,8 @@ extern void board_c();
 
 int main(void)
 {
-	board_a();
-//	board_b();
+//	board_a();
+	board_b();
 //	board_c();
 
     /* Loop forever */

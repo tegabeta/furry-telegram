@@ -28,8 +28,8 @@ extern void task_c ();
 
 int main(void)
 {
-//	task_a ();
-//	task_b ();
+	task_a ();
+	task_b ();
 	task_c ();
     /* Loop forever */
 	for(;;);

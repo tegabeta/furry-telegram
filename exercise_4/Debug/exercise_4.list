@@ -5,21 +5,21 @@ Sections:
 Idx Name          Size      VMA       LMA       File off  Algn
   0 .isr_vector   00000194  08000000  08000000  00010000  2**0
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  1 .text         000001e4  08000194  08000194  00010194  2**2
+  1 .text         00000204  08000194  08000194  00010194  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, CODE
-  2 .rodata       00000000  08000378  08000378  00020004  2**0
+  2 .rodata       00000000  08000398  08000398  00020004  2**0
                   CONTENTS, ALLOC, LOAD, DATA
-  3 .ARM.extab    00000000  08000378  08000378  00020004  2**0
+  3 .ARM.extab    00000000  08000398  08000398  00020004  2**0
                   CONTENTS
-  4 .ARM          00000000  08000378  08000378  00020004  2**0
+  4 .ARM          00000000  08000398  08000398  00020004  2**0
                   CONTENTS
-  5 .preinit_array 00000000  08000378  08000378  00020004  2**0
+  5 .preinit_array 00000000  08000398  08000398  00020004  2**0
                   CONTENTS, ALLOC, LOAD, DATA
-  6 .init_array   00000004  08000378  08000378  00010378  2**2
+  6 .init_array   00000004  08000398  08000398  00010398  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  7 .fini_array   00000004  0800037c  0800037c  0001037c  2**2
+  7 .fini_array   00000004  0800039c  0800039c  0001039c  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  8 .data         00000004  20000000  08000380  00020000  2**0
+  8 .data         00000004  20000000  080003a0  00020000  2**0
                   CONTENTS, ALLOC, LOAD, DATA
   9 .ccmram       00000000  10000000  10000000  00020004  2**0
                   CONTENTS
@@ -39,13 +39,13 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  00000f34  00000000  00000000  00020230  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   000004c6  00000000  00000000  00021164  2**0
+ 18 .debug_line   000004cb  00000000  00000000  00021164  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    00003af5  00000000  00000000  0002162a  2**0
+ 19 .debug_str    00003b37  00000000  00000000  0002162f  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000050  00000000  00000000  0002511f  2**0
+ 20 .comment      00000050  00000000  00000000  00025166  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  00000058  00000000  00000000  00025170  2**2
+ 21 .debug_frame  00000058  00000000  00000000  000251b8  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -64,7 +64,7 @@ Disassembly of section .text:
  80001aa:	bd10      	pop	{r4, pc}
  80001ac:	20000004 	.word	0x20000004
  80001b0:	00000000 	.word	0x00000000
- 80001b4:	08000360 	.word	0x08000360
+ 80001b4:	08000380 	.word	0x08000380
 
 080001b8 <frame_dummy>:
  80001b8:	b508      	push	{r3, lr}
@@ -76,442 +76,381 @@ Disassembly of section .text:
  80001c6:	bd08      	pop	{r3, pc}
  80001c8:	00000000 	.word	0x00000000
  80001cc:	20000008 	.word	0x20000008
- 80001d0:	08000360 	.word	0x08000360
+ 80001d0:	08000380 	.word	0x08000380
 
-080001d4 <task_a2>:
+080001d4 <task_c>:
+.equ PRESCALER_VALUE, 0x800			@ Prescaler value (between 0x1-0x10000)
+
 .text
-@ define text
 
-task_a2:
-
+task_c:
 	BL timer2_clock_enable			@ Enable TIM2
- 80001d4:	f000 f84a 	bl	800026c <timer2_clock_enable>
+ 80001d4:	f000 f85a 	bl	800028c <timer2_clock_enable>
 	BL peripheral_clock_enable		@ Enable peripheral clocks
- 80001d8:	f000 f84e 	bl	8000278 <peripheral_clock_enable>
+ 80001d8:	f000 f85e 	bl	8000298 <peripheral_clock_enable>
 	BL discovery_board_enable		@ Enable discovery board
- 80001dc:	f000 f852 	bl	8000284 <discovery_board_enable>
+ 80001dc:	f000 f862 	bl	80002a4 <discovery_board_enable>
 	BL enable_button_input			@ Enable button input
- 80001e0:	f000 f855 	bl	800028e <enable_button_input>
+ 80001e0:	f000 f865 	bl	80002ae <enable_button_input>
 
-	@ start the counter running
 	LDR R0, =TIM2					@ Loads the base address for the timer
  80001e4:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
 
-	//MOV R1, #0x20 				@ Puts a prescaler in R1
-	//STR R1, [R0, TIM_ARR] 		@ Store R1 (prescaler) in R0 (TIM2) + TIM_ARR (auto-reload register offset)
-									@ ; sets low auto-reload prescaler value
-
-	MOV R1, 1 << CEN				@ store a 1 in bit zero for the CEN flag
- 80001e8:	f04f 0101 	mov.w	r1, #1
+	MOV R1, #ARR_VALUE 				@ Stores ARR Value in R1
+ 80001e8:	f04f 31ff 	mov.w	r1, #4294967295	; 0xffffffff
+	STR R1, [R0, TIM_ARR] 			@ Stores R1 (ARR) in R0 (TIM2) + TIM_ARR (auto-reload register offset)
+ 80001ec:	62c1      	str	r1, [r0, #44]	; 0x2c
+									@ ; sets low auto-reload overflow value
+	//LDR R1, #0x00
+	MOV R1, 1 << CEN | 1 << ARPE	@ Store a 1 in bit zero for the CEN flag, and bit & for the ARPE flag
+ 80001ee:	f04f 0181 	mov.w	r1, #129	; 0x81
 	STR R1, [R0, TIM_CR1] 			@ Store R1 (1) in R0 (TIM2) + TIM_CR1 (control register 1 register offset)
- 80001ec:	6001      	str	r1, [r0, #0]
+ 80001f2:	6001      	str	r1, [r0, #0]
 									@ ; enables counter
 
-
 	MOV R1, #PRESCALER_VALUE 		@ Puts a prescaler in R1
- 80001ee:	f44f 6100 	mov.w	r1, #2048	; 0x800
+ 80001f4:	f44f 6100 	mov.w	r1, #2048	; 0x800
 	STR R1, [R0, TIM_PSC] 			@ Store R1 (prescaler) in R0 (TIM2) + TIM_PSC (prescaler register offset)
- 80001f2:	6281      	str	r1, [r0, #40]	; 0x28
+ 80001f8:	6281      	str	r1, [r0, #40]	; 0x28
 									@ ; sets the prescaler value
-
 	BL trigger_prescaler
- 80001f4:	f000 f852 	bl	800029c <trigger_prescaler>
+ 80001fa:	f000 f85f 	bl	80002bc <trigger_prescaler>
 
-080001f8 <delay_set_up>:
-
+080001fe <delay_set_up>:
 
 delay_set_up:
-	@ store the current light pattern (binary mask) in R7
 	LDR R7, =0b01010101 		@ load a pattern for the set of LEDs (every second one is on)
- 80001f8:	f04f 0755 	mov.w	r7, #85	; 0x55
+ 80001fe:	f04f 0755 	mov.w	r7, #85	; 0x55
 
 	LDR R1, =delay_time			@ Load delay (ms) into R1
- 80001fc:	492b      	ldr	r1, [pc, #172]	; (80002ac <trigger_prescaler+0x10>)
+ 8000202:	4932      	ldr	r1, [pc, #200]	; (80002cc <trigger_prescaler+0x10>)
 	LDR R1, [R1]
- 80001fe:	6809      	ldr	r1, [r1, #0]
+ 8000204:	6809      	ldr	r1, [r1, #0]
 
 	LDR R2, =PRESCALER_VALUE	@ Load prescaler value into R2
- 8000200:	f44f 6200 	mov.w	r2, #2048	; 0x800
+ 8000206:	f44f 6200 	mov.w	r2, #2048	; 0x800
 	MOV R3, #0x8000				@ Load divisor constant into R3
- 8000204:	f44f 4300 	mov.w	r3, #32768	; 0x8000
+ 800020a:	f44f 4300 	mov.w	r3, #32768	; 0x8000
 
 
 	CMP R3, R2					@ Compare R3 and R2
- 8000208:	4293      	cmp	r3, r2
+ 800020e:	4293      	cmp	r3, r2
 
 	BGE greater_div				@ If Prescaler > Constant
- 800020a:	da00      	bge.n	800020e <greater_div>
+ 8000210:	da00      	bge.n	8000214 <greater_div>
 	B lesser_div				@ Else
- 800020c:	e008      	b.n	8000220 <lesser_div>
+ 8000212:	e008      	b.n	8000226 <lesser_div>
 
-0800020e <greater_div>:
-	//MOV R3, #0x100			@ Load divisor constant into R3
-	//UDIV R1, R1, R3			@ Store adjusted delay time / constant in R1
+08000214 <greater_div>:
 
 greater_div:
-
 	UDIV R3, R3, R2				@ Store constant / prescaler in R3
- 800020e:	fbb3 f3f2 	udiv	r3, r3, r2
+ 8000214:	fbb3 f3f2 	udiv	r3, r3, r2
 	MUL R1, R1, R3				@ Multiply above result by delay time (ms) and store in R1
- 8000212:	fb01 f103 	mul.w	r1, r1, r3
+ 8000218:	fb01 f103 	mul.w	r1, r1, r3
 
 	MOV R3, #0x10				@ Load divisor constant into R3
- 8000216:	f04f 0310 	mov.w	r3, #16
+ 800021c:	f04f 0310 	mov.w	r3, #16
 	UDIV R1, R1, R3				@ Store adjusted delay time / constant in R1
- 800021a:	fbb1 f1f3 	udiv	r1, r1, r3
+ 8000220:	fbb1 f1f3 	udiv	r1, r1, r3
 
 	B delay_button_check
- 800021e:	e00c      	b.n	800023a <delay_button_check>
+ 8000224:	e00c      	b.n	8000240 <delay_button_check>
 
-08000220 <lesser_div>:
+08000226 <lesser_div>:
 
 lesser_div:
-
 	MOV R4, #0x10				@ Load divisor constant into R4
- 8000220:	f04f 0410 	mov.w	r4, #16
+ 8000226:	f04f 0410 	mov.w	r4, #16
 	UDIV R2, R2, R4				@ Store prescaler / constant in R3
- 8000224:	fbb2 f2f4 	udiv	r2, r2, r4
+ 800022a:	fbb2 f2f4 	udiv	r2, r2, r4
 
 	UDIV R3, R3, R2				@ Store constant / new prescaler in R3
- 8000228:	fbb3 f3f2 	udiv	r3, r3, r2
+ 800022e:	fbb3 f3f2 	udiv	r3, r3, r2
 	MUL R1, R1, R3				@ Multiply above result by delay time (ms) and store in R1
- 800022c:	fb01 f103 	mul.w	r1, r1, r3
+ 8000232:	fb01 f103 	mul.w	r1, r1, r3
 
 	MOV R3, #0x100				@ Load divisor constant into R3
- 8000230:	f44f 7380 	mov.w	r3, #256	; 0x100
+ 8000236:	f44f 7380 	mov.w	r3, #256	; 0x100
 	UDIV R1, R1, R3				@ Store adjusted delay time / readjustment constant in R1
- 8000234:	fbb1 f1f3 	udiv	r1, r1, r3
+ 800023a:	fbb1 f1f3 	udiv	r1, r1, r3
 
 	B delay_button_check
- 8000238:	e7ff      	b.n	800023a <delay_button_check>
+ 800023e:	e7ff      	b.n	8000240 <delay_button_check>
 
-0800023a <delay_button_check>:
+08000240 <delay_button_check>:
 
 delay_button_check:
+	LDR R0, =GPIOE 				@ Loads the base address for GPIO Port E
+ 8000240:	4823      	ldr	r0, [pc, #140]	; (80002d0 <trigger_prescaler+0x14>)
+	STRB R7, [R0, #ODR + 1] 	@ Store this to the second byte of R0 (GPIOE) + ODR (bits 8-15)
+ 8000242:	7547      	strb	r7, [r0, #21]
 
-	LDR R0, =GPIOE 			@ Loads the base address for GPIO Port E
- 800023a:	481d      	ldr	r0, [pc, #116]	; (80002b0 <trigger_prescaler+0x14>)
-	STRB R7, [R0, #ODR + 1] @ Store this to the second byte of R0 (GPIOE) + ODR (bits 8-15)
- 800023c:	7547      	strb	r7, [r0, #21]
+	LDR R0, =GPIOA				@ Loads the base address for GPIO Port A
+ 8000244:	f04f 4090 	mov.w	r0, #1207959552	; 0x48000000
+	LDRB R3, [R0, IDR]			@ Load the lowest byte from Port A Input Data Register
+ 8000248:	7c03      	ldrb	r3, [r0, #16]
 
-	LDR R0, =GPIOA			@ Loads the base address for GPIO Port A
- 800023e:	f04f 4090 	mov.w	r0, #1207959552	; 0x48000000
+	ANDS R3, #0x01				@ Look at bit ); check whether button is pressed
+ 800024a:	f013 0301 	ands.w	r3, r3, #1
+	BNE delay_start				@ If pressed, start delay
+ 800024e:	d100      	bne.n	8000252 <delay_start>
+	B delay_button_check		@ Else, loop
+ 8000250:	e7f6      	b.n	8000240 <delay_button_check>
 
-	LDRB R3, [R0, IDR]		@ Load the lowest byte from Port A Input Data Register
- 8000242:	7c03      	ldrb	r3, [r0, #16]
-	ANDS R3, #0x01			@ Look at bit ); check whether button is pressed
- 8000244:	f013 0301 	ands.w	r3, r3, #1
-
-	BNE delay_start			@ If pressed, start delay
- 8000248:	d100      	bne.n	800024c <delay_start>
-
-	B delay_button_check	@ Else, loop
- 800024a:	e7f6      	b.n	800023a <delay_button_check>
-
-0800024c <delay_start>:
+08000252 <delay_start>:
 
 delay_start:
+	LDR R0, =TIM2				@ Loads the base address for the timer
+ 8000252:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
+
+	MOV R8, 1 << CC1E			@ Stores 1 in bit 0 for CC1E flag
+ 8000256:	f04f 0801 	mov.w	r8, #1
+	STR R8, [R0, TIM_CCER]		@ Store R2 in address R0 (RCC) + CCER (capture/compare enable register offset)
+ 800025a:	f8c0 8020 	str.w	r8, [r0, #32]
+								@ ; enables capture/compare 1
+
+	LDR R8, =delay_time			@ Loads delay time in R8
+ 800025e:	f8df 806c 	ldr.w	r8, [pc, #108]	; 80002cc <trigger_prescaler+0x10>
+	STR R8, [R0, TIM_CCR1]		@ Store R2 in address R0 (RCC) + CCR1 (capture/compare register 1 offset)
+ 8000262:	f8c0 8034 	str.w	r8, [r0, #52]	; 0x34
+								@ ; enables capture/compare 1
 
 	@ reset the counter
-	LDR R0, =TIM2				@ Loads the base address for the timer
- 800024c:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
 	MOV R8, 0x00				@ Load 0 value into R8
- 8000250:	f04f 0800 	mov.w	r8, #0
+ 8000266:	f04f 0800 	mov.w	r8, #0
 	STR R8, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
- 8000254:	f8c0 8024 	str.w	r8, [r0, #36]	; 0x24
+ 800026a:	f8c0 8024 	str.w	r8, [r0, #36]	; 0x24
 
-	LDR R0, =GPIOE  			@ Loads the base address for GPIO Port E
- 8000258:	4815      	ldr	r0, [pc, #84]	; (80002b0 <trigger_prescaler+0x14>)
-	MOV R3, 0x00				@ Move 0 value into R3
- 800025a:	f04f 0300 	mov.w	r3, #0
-	STRB R3, [R0, #ODR + 1] 	@ Store R3 to the second byte of R0 (GPIOE) + ODR (bits 8-15)
- 800025e:	7543      	strb	r3, [r0, #21]
+	EOR R7, 0xFF				@ Invert LED bits
+ 800026e:	f087 07ff 	eor.w	r7, r7, #255	; 0xff
+	LDR R0, =GPIOE 				@ Loads the base address for GPIO Port E
+ 8000272:	4817      	ldr	r0, [pc, #92]	; (80002d0 <trigger_prescaler+0x14>)
+	STRB R7, [R0, #ODR + 1] 	@ Store this to the second byte of R0 (GPIOE) + ODR (bits 8-15)
+ 8000274:	7547      	strb	r7, [r0, #21]
 
-08000260 <delay_loop>:
+	LDR R0, =TIM2
+ 8000276:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
+
+0800027a <delay_loop>:
 
 delay_loop:
+	LDR R8, =delay_time
+ 800027a:	f8df 8050 	ldr.w	r8, [pc, #80]	; 80002cc <trigger_prescaler+0x10>
+	LDR R8, [R8]
+ 800027e:	f8d8 8000 	ldr.w	r8, [r8]
 
-	LDR R0, =TIM2  				@ Loads the base address for the timer
- 8000260:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
-	LDR R6, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
- 8000264:	6a46      	ldr	r6, [r0, #36]	; 0x24
+	LDR R8, [R0, TIM_CNT]
+ 8000282:	f8d0 8024 	ldr.w	r8, [r0, #36]	; 0x24
+	CMP R8, R1
+ 8000286:	4588      	cmp	r8, r1
 
-	CMP R6, R1					@ Compare R6 and R1
- 8000266:	428e      	cmp	r6, r1
-	BGT delay_set_up		@ If counter above delay_time, reset and check for button input
- 8000268:	dcc6      	bgt.n	80001f8 <delay_set_up>
-
+	BGT delay_set_up			@ If counter above delay_time, reset and check for button input
+ 8000288:	dcb9      	bgt.n	80001fe <delay_set_up>
 	B delay_loop				@ Else, loop
- 800026a:	e7f9      	b.n	8000260 <delay_loop>
+ 800028a:	e7f6      	b.n	800027a <delay_loop>
 
-0800026c <timer2_clock_enable>:
-
-
+0800028c <timer2_clock_enable>:
 
 timer2_clock_enable:
-
 	LDR R0, =RCC			@ Load the base address for the timer
- 800026c:	4811      	ldr	r0, [pc, #68]	; (80002b4 <trigger_prescaler+0x18>)
+ 800028c:	4811      	ldr	r0, [pc, #68]	; (80002d4 <trigger_prescaler+0x18>)
 	LDR R1, [R0, APB1ENR] 	@ Load R2 with R0 (RCC) + APB1ENR (peripheral clock control register offset)
- 800026e:	69c1      	ldr	r1, [r0, #28]
+ 800028e:	69c1      	ldr	r1, [r0, #28]
 	ORR R1, 1 << TIM2EN 	@ Set bitmask with TIM2EN offset, then set R2 = R2 | bitmask
- 8000270:	f041 0101 	orr.w	r1, r1, #1
+ 8000290:	f041 0101 	orr.w	r1, r1, #1
 
 	STR R1, [R0, APB1ENR] 	@ Store R2 in address R0 (RCC) + AHBENR; enables TIM2
- 8000274:	61c1      	str	r1, [r0, #28]
+ 8000294:	61c1      	str	r1, [r0, #28]
 
 	BX LR 					@ return
- 8000276:	4770      	bx	lr
+ 8000296:	4770      	bx	lr
 
-08000278 <peripheral_clock_enable>:
-
+08000298 <peripheral_clock_enable>:
 
 peripheral_clock_enable:
-
 	LDR R0, =RCC				@ Load R0 with RCC address
- 8000278:	480e      	ldr	r0, [pc, #56]	; (80002b4 <trigger_prescaler+0x18>)
+ 8000298:	480e      	ldr	r0, [pc, #56]	; (80002d4 <trigger_prescaler+0x18>)
 	LDR R1, [R0, AHBENR]		@ Load R2 with R0 (RCC) + AHBENR (peripheral clock register offset)
- 800027a:	6941      	ldr	r1, [r0, #20]
+ 800029a:	6941      	ldr	r1, [r0, #20]
 
 	ORR R1, 1 << GPIOA_ENABLE | 1 << GPIOE_ENABLE
- 800027c:	f441 1108 	orr.w	r1, r1, #2228224	; 0x220000
+ 800029c:	f441 1108 	orr.w	r1, r1, #2228224	; 0x220000
 								@ Set bitmask with enable GPIOA clock enable offset, then set R2 = R2 | bitmask
 
 	STR R1, [R0, AHBENR]		@ Store R2 in address R0 (RCC) + AHBENR (peripheral clock offset)
- 8000280:	6141      	str	r1, [r0, #20]
+ 80002a0:	6141      	str	r1, [r0, #20]
 								@ ; enables Port A clock
 
 	BX LR 						@ return
- 8000282:	4770      	bx	lr
+ 80002a2:	4770      	bx	lr
 
-08000284 <discovery_board_enable>:
+080002a4 <discovery_board_enable>:
 
-@ initialise the discovery board I/O (just outputs: inputs are selected by default)
 discovery_board_enable:
 	LDR R0, =GPIOE 				@ Loads the base address for GPIO Port E
- 8000284:	480a      	ldr	r0, [pc, #40]	; (80002b0 <trigger_prescaler+0x14>)
+ 80002a4:	480a      	ldr	r0, [pc, #40]	; (80002d0 <trigger_prescaler+0x14>)
 	LDR R1, =0x5555  			@ Loads the binary value of 01 (OUTPUT) for each port in the upper two bytes
- 8000286:	f245 5155 	movw	r1, #21845	; 0x5555
+ 80002a6:	f245 5155 	movw	r1, #21845	; 0x5555
 					 			@ ; 0x5555 = 01010101 01010101
 
 	STRH R1, [R0, #MODER + 2]   @ Store R1 in address R0 (GPIOE) + MODER (I/O enable)
- 800028a:	8041      	strh	r1, [r0, #2]
+ 80002aa:	8041      	strh	r1, [r0, #2]
 
 	BX LR 						@ return from function call
- 800028c:	4770      	bx	lr
+ 80002ac:	4770      	bx	lr
 
-0800028e <enable_button_input>:
+080002ae <enable_button_input>:
 
 enable_button_input:
 	LDR R0, =GPIOA
- 800028e:	f04f 4090 	mov.w	r0, #1207959552	; 0x48000000
+ 80002ae:	f04f 4090 	mov.w	r0, #1207959552	; 0x48000000
 	LDRB R1, [R0, #MODER]
- 8000292:	7801      	ldrb	r1, [r0, #0]
+ 80002b2:	7801      	ldrb	r1, [r0, #0]
 
 	AND R1, #0b11111100
- 8000294:	f001 01fc 	and.w	r1, r1, #252	; 0xfc
+ 80002b4:	f001 01fc 	and.w	r1, r1, #252	; 0xfc
 
 	STRB R1, [R0, #MODER]
- 8000298:	7001      	strb	r1, [r0, #0]
+ 80002b8:	7001      	strb	r1, [r0, #0]
 
 	BX LR
- 800029a:	4770      	bx	lr
+ 80002ba:	4770      	bx	lr
 
-0800029c <trigger_prescaler>:
+080002bc <trigger_prescaler>:
 
-@ I dont think this function is working how I want it to
 trigger_prescaler:
-
-	@ Use (TIMx_EGR) instead (to reset the clock)
 	LDR R0, =TIM2				@ Load R0 with TIM2 address
- 800029c:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
+ 80002bc:	f04f 4080 	mov.w	r0, #1073741824	; 0x40000000
 	LDRB R1, [R0, #TIM_EGR]		@ Load R2 with R0 (TIM2) + TIM_EGR (event generation register offset)
- 80002a0:	7d01      	ldrb	r1, [r0, #20]
+ 80002c0:	7d01      	ldrb	r1, [r0, #20]
 	ORR R1, 1 << UG 			@ Set bitmask with enable Update Generation offset, then set R2 = R2 | bitmask
- 80002a2:	f041 0101 	orr.w	r1, r1, #1
+ 80002c2:	f041 0101 	orr.w	r1, r1, #1
 
 	STRB R1, [R0, #TIM_EGR]		@ Store R2 in address R0 (TIM2) + TIM_EGR (event generation register offset)
- 80002a6:	7501      	strb	r1, [r0, #20]
+ 80002c6:	7501      	strb	r1, [r0, #20]
 								@ ; resets timer 2 clock
 
 	BX LR 						@ return
- 80002a8:	4770      	bx	lr
- 80002aa:	0000      	.short	0x0000
+ 80002c8:	4770      	bx	lr
+ 80002ca:	0000      	.short	0x0000
 	LDR R1, =delay_time			@ Load delay (ms) into R1
- 80002ac:	20000000 	.word	0x20000000
-	LDR R0, =GPIOE 			@ Loads the base address for GPIO Port E
- 80002b0:	48001000 	.word	0x48001000
+ 80002cc:	20000000 	.word	0x20000000
+	LDR R0, =GPIOE 				@ Loads the base address for GPIO Port E
+ 80002d0:	48001000 	.word	0x48001000
 	LDR R0, =RCC			@ Load the base address for the timer
- 80002b4:	40021000 	.word	0x40021000
+ 80002d4:	40021000 	.word	0x40021000
 
-080002b8 <main>:
+080002d8 <main>:
 #if !defined(__SOFT_FP__) && defined(__ARM_FP)
   #warning "FPU is not initialized, but the project is compiling for an FPU. Please initialize the FPU before use."
 #endif
 
 int main(void)
 {
- 80002b8:	b580      	push	{r7, lr}
- 80002ba:	af00      	add	r7, sp, #0
+ 80002d8:	b580      	push	{r7, lr}
+ 80002da:	af00      	add	r7, sp, #0
 
-	task_a2();
- 80002bc:	f7ff ff8a 	bl	80001d4 <task_a2>
-	//task_a();
+//	task_a();
+//	task_a2();
+	task_c();
+ 80002dc:	f7ff ff7a 	bl	80001d4 <task_c>
+
     /* Loop forever */
 	for(;;);
- 80002c0:	e7fe      	b.n	80002c0 <main+0x8>
+ 80002e0:	e7fe      	b.n	80002e0 <main+0x8>
 	...
 
-080002c4 <Reset_Handler>:
+080002e4 <Reset_Handler>:
+ 80002e4:	480d      	ldr	r0, [pc, #52]	; (800031c <LoopForever+0x2>)
+ 80002e6:	4685      	mov	sp, r0
+ 80002e8:	f3af 8000 	nop.w
+ 80002ec:	480c      	ldr	r0, [pc, #48]	; (8000320 <LoopForever+0x6>)
+ 80002ee:	490d      	ldr	r1, [pc, #52]	; (8000324 <LoopForever+0xa>)
+ 80002f0:	4a0d      	ldr	r2, [pc, #52]	; (8000328 <LoopForever+0xe>)
+ 80002f2:	2300      	movs	r3, #0
+ 80002f4:	e002      	b.n	80002fc <LoopCopyDataInit>
 
-  .section .text.Reset_Handler
-  .weak Reset_Handler
-  .type Reset_Handler, %function
-Reset_Handler:
-  ldr   r0, =_estack
- 80002c4:	480d      	ldr	r0, [pc, #52]	; (80002fc <LoopForever+0x2>)
-  mov   sp, r0          /* set stack pointer */
- 80002c6:	4685      	mov	sp, r0
-/* Call the clock system initialization function.*/
-  bl  SystemInit
- 80002c8:	f3af 8000 	nop.w
+080002f6 <CopyDataInit>:
+ 80002f6:	58d4      	ldr	r4, [r2, r3]
+ 80002f8:	50c4      	str	r4, [r0, r3]
+ 80002fa:	3304      	adds	r3, #4
 
-/* Copy the data segment initializers from flash to SRAM */
-  ldr r0, =_sdata
- 80002cc:	480c      	ldr	r0, [pc, #48]	; (8000300 <LoopForever+0x6>)
-  ldr r1, =_edata
- 80002ce:	490d      	ldr	r1, [pc, #52]	; (8000304 <LoopForever+0xa>)
-  ldr r2, =_sidata
- 80002d0:	4a0d      	ldr	r2, [pc, #52]	; (8000308 <LoopForever+0xe>)
-  movs r3, #0
- 80002d2:	2300      	movs	r3, #0
-  b LoopCopyDataInit
- 80002d4:	e002      	b.n	80002dc <LoopCopyDataInit>
+080002fc <LoopCopyDataInit>:
+ 80002fc:	18c4      	adds	r4, r0, r3
+ 80002fe:	428c      	cmp	r4, r1
+ 8000300:	d3f9      	bcc.n	80002f6 <CopyDataInit>
+ 8000302:	4a0a      	ldr	r2, [pc, #40]	; (800032c <LoopForever+0x12>)
+ 8000304:	4c0a      	ldr	r4, [pc, #40]	; (8000330 <LoopForever+0x16>)
+ 8000306:	2300      	movs	r3, #0
+ 8000308:	e001      	b.n	800030e <LoopFillZerobss>
 
-080002d6 <CopyDataInit>:
+0800030a <FillZerobss>:
+ 800030a:	6013      	str	r3, [r2, #0]
+ 800030c:	3204      	adds	r2, #4
 
-CopyDataInit:
-  ldr r4, [r2, r3]
- 80002d6:	58d4      	ldr	r4, [r2, r3]
-  str r4, [r0, r3]
- 80002d8:	50c4      	str	r4, [r0, r3]
-  adds r3, r3, #4
- 80002da:	3304      	adds	r3, #4
+0800030e <LoopFillZerobss>:
+ 800030e:	42a2      	cmp	r2, r4
+ 8000310:	d3fb      	bcc.n	800030a <FillZerobss>
+ 8000312:	f000 f811 	bl	8000338 <__libc_init_array>
+ 8000316:	f7ff ffdf 	bl	80002d8 <main>
 
-080002dc <LoopCopyDataInit>:
+0800031a <LoopForever>:
+ 800031a:	e7fe      	b.n	800031a <LoopForever>
+ 800031c:	2000a000 	.word	0x2000a000
+ 8000320:	20000000 	.word	0x20000000
+ 8000324:	20000004 	.word	0x20000004
+ 8000328:	080003a0 	.word	0x080003a0
+ 800032c:	20000004 	.word	0x20000004
+ 8000330:	20000020 	.word	0x20000020
 
-LoopCopyDataInit:
-  adds r4, r0, r3
- 80002dc:	18c4      	adds	r4, r0, r3
-  cmp r4, r1
- 80002de:	428c      	cmp	r4, r1
-  bcc CopyDataInit
- 80002e0:	d3f9      	bcc.n	80002d6 <CopyDataInit>
-
-/* Zero fill the bss segment. */
-  ldr r2, =_sbss
- 80002e2:	4a0a      	ldr	r2, [pc, #40]	; (800030c <LoopForever+0x12>)
-  ldr r4, =_ebss
- 80002e4:	4c0a      	ldr	r4, [pc, #40]	; (8000310 <LoopForever+0x16>)
-  movs r3, #0
- 80002e6:	2300      	movs	r3, #0
-  b LoopFillZerobss
- 80002e8:	e001      	b.n	80002ee <LoopFillZerobss>
-
-080002ea <FillZerobss>:
-
-FillZerobss:
-  str  r3, [r2]
- 80002ea:	6013      	str	r3, [r2, #0]
-  adds r2, r2, #4
- 80002ec:	3204      	adds	r2, #4
-
-080002ee <LoopFillZerobss>:
-
-LoopFillZerobss:
-  cmp r2, r4
- 80002ee:	42a2      	cmp	r2, r4
-  bcc FillZerobss
- 80002f0:	d3fb      	bcc.n	80002ea <FillZerobss>
-
-/* Call static constructors */
-  bl __libc_init_array
- 80002f2:	f000 f811 	bl	8000318 <__libc_init_array>
-/* Call the application's entry point.*/
-  bl main
- 80002f6:	f7ff ffdf 	bl	80002b8 <main>
-
-080002fa <LoopForever>:
-
-LoopForever:
-  b LoopForever
- 80002fa:	e7fe      	b.n	80002fa <LoopForever>
-  ldr   r0, =_estack
- 80002fc:	2000a000 	.word	0x2000a000
-  ldr r0, =_sdata
- 8000300:	20000000 	.word	0x20000000
-  ldr r1, =_edata
- 8000304:	20000004 	.word	0x20000004
-  ldr r2, =_sidata
- 8000308:	08000380 	.word	0x08000380
-  ldr r2, =_sbss
- 800030c:	20000004 	.word	0x20000004
-  ldr r4, =_ebss
- 8000310:	20000020 	.word	0x20000020
-
-08000314 <ADC1_2_IRQHandler>:
- * @retval : None
-*/
-  .section .text.Default_Handler,"ax",%progbits
-Default_Handler:
-Infinite_Loop:
-  b Infinite_Loop
- 8000314:	e7fe      	b.n	8000314 <ADC1_2_IRQHandler>
+08000334 <ADC1_2_IRQHandler>:
+ 8000334:	e7fe      	b.n	8000334 <ADC1_2_IRQHandler>
 	...
 
-08000318 <__libc_init_array>:
- 8000318:	b570      	push	{r4, r5, r6, lr}
- 800031a:	4d0d      	ldr	r5, [pc, #52]	; (8000350 <__libc_init_array+0x38>)
- 800031c:	4c0d      	ldr	r4, [pc, #52]	; (8000354 <__libc_init_array+0x3c>)
- 800031e:	1b64      	subs	r4, r4, r5
- 8000320:	10a4      	asrs	r4, r4, #2
- 8000322:	2600      	movs	r6, #0
- 8000324:	42a6      	cmp	r6, r4
- 8000326:	d109      	bne.n	800033c <__libc_init_array+0x24>
- 8000328:	4d0b      	ldr	r5, [pc, #44]	; (8000358 <__libc_init_array+0x40>)
- 800032a:	4c0c      	ldr	r4, [pc, #48]	; (800035c <__libc_init_array+0x44>)
- 800032c:	f000 f818 	bl	8000360 <_init>
- 8000330:	1b64      	subs	r4, r4, r5
- 8000332:	10a4      	asrs	r4, r4, #2
- 8000334:	2600      	movs	r6, #0
- 8000336:	42a6      	cmp	r6, r4
- 8000338:	d105      	bne.n	8000346 <__libc_init_array+0x2e>
- 800033a:	bd70      	pop	{r4, r5, r6, pc}
- 800033c:	f855 3b04 	ldr.w	r3, [r5], #4
- 8000340:	4798      	blx	r3
- 8000342:	3601      	adds	r6, #1
- 8000344:	e7ee      	b.n	8000324 <__libc_init_array+0xc>
- 8000346:	f855 3b04 	ldr.w	r3, [r5], #4
- 800034a:	4798      	blx	r3
- 800034c:	3601      	adds	r6, #1
- 800034e:	e7f2      	b.n	8000336 <__libc_init_array+0x1e>
- 8000350:	08000378 	.word	0x08000378
- 8000354:	08000378 	.word	0x08000378
- 8000358:	08000378 	.word	0x08000378
- 800035c:	0800037c 	.word	0x0800037c
+08000338 <__libc_init_array>:
+ 8000338:	b570      	push	{r4, r5, r6, lr}
+ 800033a:	4d0d      	ldr	r5, [pc, #52]	; (8000370 <__libc_init_array+0x38>)
+ 800033c:	4c0d      	ldr	r4, [pc, #52]	; (8000374 <__libc_init_array+0x3c>)
+ 800033e:	1b64      	subs	r4, r4, r5
+ 8000340:	10a4      	asrs	r4, r4, #2
+ 8000342:	2600      	movs	r6, #0
+ 8000344:	42a6      	cmp	r6, r4
+ 8000346:	d109      	bne.n	800035c <__libc_init_array+0x24>
+ 8000348:	4d0b      	ldr	r5, [pc, #44]	; (8000378 <__libc_init_array+0x40>)
+ 800034a:	4c0c      	ldr	r4, [pc, #48]	; (800037c <__libc_init_array+0x44>)
+ 800034c:	f000 f818 	bl	8000380 <_init>
+ 8000350:	1b64      	subs	r4, r4, r5
+ 8000352:	10a4      	asrs	r4, r4, #2
+ 8000354:	2600      	movs	r6, #0
+ 8000356:	42a6      	cmp	r6, r4
+ 8000358:	d105      	bne.n	8000366 <__libc_init_array+0x2e>
+ 800035a:	bd70      	pop	{r4, r5, r6, pc}
+ 800035c:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000360:	4798      	blx	r3
+ 8000362:	3601      	adds	r6, #1
+ 8000364:	e7ee      	b.n	8000344 <__libc_init_array+0xc>
+ 8000366:	f855 3b04 	ldr.w	r3, [r5], #4
+ 800036a:	4798      	blx	r3
+ 800036c:	3601      	adds	r6, #1
+ 800036e:	e7f2      	b.n	8000356 <__libc_init_array+0x1e>
+ 8000370:	08000398 	.word	0x08000398
+ 8000374:	08000398 	.word	0x08000398
+ 8000378:	08000398 	.word	0x08000398
+ 800037c:	0800039c 	.word	0x0800039c
 
-08000360 <_init>:
- 8000360:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
- 8000362:	bf00      	nop
- 8000364:	bcf8      	pop	{r3, r4, r5, r6, r7}
- 8000366:	bc08      	pop	{r3}
- 8000368:	469e      	mov	lr, r3
- 800036a:	4770      	bx	lr
+08000380 <_init>:
+ 8000380:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 8000382:	bf00      	nop
+ 8000384:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000386:	bc08      	pop	{r3}
+ 8000388:	469e      	mov	lr, r3
+ 800038a:	4770      	bx	lr
 
-0800036c <_fini>:
- 800036c:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
- 800036e:	bf00      	nop
- 8000370:	bcf8      	pop	{r3, r4, r5, r6, r7}
- 8000372:	bc08      	pop	{r3}
- 8000374:	469e      	mov	lr, r3
- 8000376:	4770      	bx	lr
+0800038c <_fini>:
+ 800038c:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 800038e:	bf00      	nop
+ 8000390:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 8000392:	bc08      	pop	{r3}
+ 8000394:	469e      	mov	lr, r3
+ 8000396:	4770      	bx	lr
