@@ -281,7 +281,7 @@ store the read char into the LED register, additionally before the next char is 
 *Board C*
 - Finally, Board C initialises LED's the UART4 read with the `UART4_rx` and `setup_LED` functions, then simply runs the `rx_loop` which does the same checks as performed in the other tasks, and saves the read char into the LED register for it to be displayed.
 
-*Exercise 4 Instructions*
+*Instructions*
 1. Load board_a, board_b, board_c onto 3 different boards
 2. Input desire delay time between board_b and board_c into `delay_time` on board_b
 3. Connect grounds of board_a and board_b, then board_b and board_c
