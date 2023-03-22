@@ -276,7 +276,8 @@ _Description:_
 *Board B*
 - Board B needs to read in the UART5 transmission from board A, then transmit this data using UART4 to board B, while displaying the data. This is done with the
 functions `setup_UART4_tx`,  `setup_UART5_rx` and `setup_LEDS`. Once this is done, the `rx_loop` function works by in the same way as task 3.B, although it will
-store the read char into the LED register, additionally before the next char is loaded, the `delay` function is run. This function delays the tx by a variable amount of time specified by **FINISH**  
+store the read char into the LED register, additionally before the next char is loaded, the `delay` function is run. This function delays the tx by a variable amount of time specified with the Delay function takes the current element of the `PRESCALER_VALUES` array and uses that as the current prescaler. This the next element of this array is set as the prescaler value on the button press command.
+
 
 *Board C*
 - Finally, Board C initialises LED's the UART4 read with the `UART4_rx` and `setup_LED` functions, then simply runs the `rx_loop` which does the same checks as performed in the other tasks, and saves the read char into the LED register for it to be displayed.
