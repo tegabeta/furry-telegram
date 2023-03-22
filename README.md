@@ -159,12 +159,23 @@ string and the length of the string to be transmitted into the register, then `t
 increments to the next byte in the string, stores it in the transmit data register and decrements the remaining transmission length. After this process, the
 program checks if the transmission length is above zero, if so it has a delay, then repeats the transmission loop, but if not it branches to the `tx_loop`.
 
+*Task A Instructions:*
+1. Input desired string into `string` variable
+2. Connect UART5_rx source to PC12 on board
+3. Connect grounds of STM boards
+4. Run program
+
 *Task B*
 - Task B starts with the same `setup` function, and then follows a similar form to task A. The `rx_loop` function loads a pointer to the location where the 
 recieved data will be stored and how much space is reserved for this data. After this, the function tests for a frame error or an overrun error. if none of these 
 are present the function checks if a new byte is ready to be read, and if so reads the byte. If any of these checks are not met, the loop is restarted and they are
 checked again. Once the byte is read, the counter is incremented and it is checked whether or not this value matches the length of the string. If not, the next 
 byte is read, although if so the file branches back to `rx_loop`, reading the string again.
+
+*Task A Instructions:*
+1. Connecting UART5_tx source to PD2 on board
+2. Connect grounds of STM boards
+3. Run program
 
 *Task C*
 - Task C simply transmitts a string exaclty how is done in task A, after this the file recieves a string and adds on a check for the terminating charachter (end of string) in the `rx_loop` after this value is reached the file stops receiving by branching to `rx_stop`.
@@ -175,6 +186,12 @@ initiate UART4. Once the ports are initialised, the `rx_loop` function runs the 
 
 - next, in the `task_d_test.s`, the `tx_loop` function loads the same data into the register as task A, after this the `transmit` function completes the same check 
 and pointer increment as task A. the transmitted bytes are then stored in the transmit_data register (`USART_TDR`), a delay occurs and the loop repeats
+
+*Task D Instructions:*
+2. Connect UART5_tx source to PD2
+3. Connect UART4_rx source to PC10
+4. Connect grounds of STM boards
+5. Run program
 
 <br>
 
@@ -226,6 +243,12 @@ To consistently manage all variables, the `definitions2.s` file is imported into
 *Task C*
 - Task C follows the common initialisation process, as well as the same LED initialisation process as Task B. However, in the initialisation process, the TIM_ARR value is set between step 4. and 5.. After the initialisation process, and the `delay_set_up` and `delay_button_check` functions run, the functions work differently to Tasks A and B. Once the button is pressed, the `delay_start` function resets the counter and starts the delay. It then enables capture/compare 1 and resets all the flags in TIM_SR. The delay time value is then stored in TIM_CCR1. `delay_loop` the polling the TIM_SR address, checking when flags are raised. Once raised, it loops back to `delay_button_check` function to wait to start the delay again.
 
+*Exercise 4 Instructions*
+1. Input desired delay into `delay_time`
+2. Set any prescaler value
+3. Run program
+4. Press button to change LEDs for inputted delay time
+
 <br>
 
 *Testing Processes*
@@ -257,6 +280,15 @@ store the read char into the LED register, additionally before the next char is 
 
 *Board C*
 - Finally, Board C initialises LED's the UART4 read with the `UART4_rx` and `setup_LED` functions, then simply runs the `rx_loop` which does the same checks as performed in the other tasks, and saves the read char into the LED register for it to be displayed.
+
+*Exercise 4 Instructions*
+1. Load board_a, board_b, board_c onto 3 different boards
+2. Input desire delay time between board_b and board_c into `delay_time` on board_b
+3. Connect grounds of board_a and board_b, then board_b and board_c
+4. Connect PC12 of board_a to PD2 of board_b
+5. Connect PC10 of board_b to PC11 of board_c
+6. Press button on board_a to change transmitting character
+7. Press button on board_b to chance prescaler value (does not affect delay time)
 
 _Testing Process_
 - Exercise 5 was compliled almost completely out of code that had been externally tested in the other exercises, additionally the code used was designed to be
