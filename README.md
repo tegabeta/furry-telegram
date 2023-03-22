@@ -220,4 +220,18 @@ _Roles:_
 - Leon Ortega • 
 
 _Description:_
+- Exercise 5 requires the transmission between three seperate boards, hence the code has been setup in three assembly files to be uploaded to each board A, B and C. All of the functionality required in this exercise has been covered over previous work done, hence most of the effort needed is towards integration between these modules.
 
+
+*Board A*
+- Board A begins with all of the initialisation, this is modularised in the functions `setup_UART`, `setup_LEDS` and `setup_BTTN` which intilises the UART 5 transmission, the LED's and the button respectively in the same fashion that was done in previous exercises. Then the `tx_byte` function displays the current char in binary form onto the LED's. The function then has a delay and waits for a button press to cycle to the next char in the string. This will continue until the end of string char is met.
+
+*Board B*
+- Board B needs to read in the UART5 transmission from board A, then transmit this data using UART4 to board B, while displaying the data. This is done with the
+functions `setup_UART4_tx`,  `setup_UART5_rx` and `setup_LEDS`. Once this is done, the `rx_loop` function works by in the same way as task 3.B, although it will
+store the read char into the LED register, additionally before the next char is loaded, the `delay` function is run. This function delays the tx by a variable amount of time specified by **FINISH**  
+
+*Board C*
+- Finally, Board C initialises LED's the UART4 read with the `UART4_rx` and `setup_LED` functions, then simply runs the `rx_loop` which does the same checks as performed in the other tasks, and saves the read char into the LED register for it to be displayed
+
+_Testing Process_
