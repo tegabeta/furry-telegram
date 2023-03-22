@@ -171,11 +171,42 @@ bugs.
 --
 
 _Roles:_
-- Angus McLean • 
-- Joshua Novick • 
-- Leon Ortega • 
+- Angus McLean • debugging and Task B functionality
+- Joshua Novick • debugging and general functionality
+- Leon Ortega • Task A, B and C
 
 _Description:_
+- Exercise 4 aimed to create a timer delay that runs independently in hardware, leaving the software free to do other things without worrying about handling counters and measuring time. The common initialisation process for delay is outlined as follows:
+
+1. Enable Timer 2 - RCC (0x40021000), AHBENR (0x14), TIM2EN (bit 0) to 1
+2. Enable Peripheral Clock - RCC (0x40021000), AHBENR (0x14), GPIOA_ENABLE/GPIOE_ENABLE (bit 17/21) to 1
+3. Enable Discovery Board - GPIOE (0x48001000), MODER (0x00) to 1010101 01010101
+4. Enable Button Input - GPIOE (0x48001000), MODER (0x00) to 11111100
+5. Enable TIM2 counter - TIM2 (0x40000000), TIM_CR1 (0x00), CEN/ARPE (bit 0/7) to 1
+6. Set prescaler value - TIM2 (0x40000000), TIM_PSC (0x28) to PRESCALER_VALUE
+7. Trigger prescaler - TIM2 (0x40000000), TIM_EGR (0x14), UG (bit 0) to 1
+8. Set-up values for calculations - R1 to delay_time, R2 to PRESCALER_VALUE, R3 to 0x8000
+9. Scale delay time to work for prescaler - R1 to delay_time * 0x800 / PRESCALER_VALUE
+10. Check for button input - Check GPIOA (0x48000000), IDR (0x10) is 1
+
+To consistently manage all variables, the `definitions2.s` file is imported into each file to have consistant variable names and values.
+
+<br>
+
+*Task A*
+- Task A follows the common initialisation process outlined above in the `task_c` function, and then the `delay_set_up` and `delay_button_check` functions. Once the button is pressed, the `delay_start` function resets the counter and starts the delay, with `delay_loop` polling the counter address, comparing it to the set delay time. Once the counter surpases the delay time, it loops back to `delay_button_check` function to wait to start the delay again.
+
+*Task B*
+- Task B follows the exact same process as Task A, but includes an LED initialisation to demonstrate that the code functions properly. This is done by enabling the LEDs between steps 9. and 10. above. Once the `delay_start` function resets the counter and starts the delay with `delay_loop` polling the counter address, the LED pattern is inverted to reflect that the delay has started. When it loops back to `delay_button_check` function to wait to start the delay again, the LEDs are re-inverted to reflect that the delay has ended.
+
+*Task C*
+- Task C follows the common initialisation process, as well as the same LED initialisation process as Task B. However, in the initialisation process, the TIM_ARR value is set between step 4. and 5.. After the initialisation process, and the `delay_set_up` and `delay_button_check` functions run, the functions work differently to Tasks A and B. Once the button is pressed, the `delay_start` function resets the counter and starts the delay. It then enables capture/compare 1 and resets all the flags in TIM_SR. The delay time value is then stored in TIM_CCR1. `delay_loop` the polling the TIM_SR address, checking when flags are raised. Once raised, it loops back to `delay_button_check` function to wait to start the delay again.
+
+<br>
+
+*Testing Processes*
+- 
+
 
 <br>
 <br>
