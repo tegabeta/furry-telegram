@@ -205,7 +205,7 @@ To consistently manage all variables, the `definitions2.s` file is imported into
 <br>
 
 *Testing Processes*
-- 
+- Testing for exercises 5 was aided through the implementation of LEDs in Task B. This allowed us to determine whether the delay was functioning as intended. There are a numerous points of failure due to each variable having a specific range of values it can be set to. The prescaler value must be between 0x1-0x10000, as outlined in the STM32 documentation. The delay_time value also has a limit, determined by my scaling process through `delay_set_up1` and `greater_div/lesser_div` functions. Based on the formula, delay_time * 0x800 / PRESCALER_VALUE, the scaled value cannot be less than 1. This is fine, although there is also an upper limit as this calculated value cannot be greater than the 65,535 at any point. The largest this value can be is found by 0xFFFF / (0x8000/PRESCALER_VALUE), with a minimum PRESCALER_VALUE resulting in 3.9 as a maximum delay_time, and a maximum PRESCALER_VALUE resulting in 78640.8 as a maximum delay_time. This maximum value should be calculated and checked, and helped with figuring out why the code was acting the way it was. 
 
 
 <br>
