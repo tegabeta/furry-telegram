@@ -51,6 +51,13 @@ using the same processas in task A.
 
 <br>
 
+*Instructions:*
+1. Input desired string into `string` variable in data section of each task_x.s file
+2. Input desired case of `UPPER` or `LOWER` into line 29 in task_a 
+3. Set breakpoint end of task_c.s file
+4. View 0x20000000 in ASCII encoding
+5. Enjoy converted strings
+
 *Testing processes*
 - A premade plan for testing before the code is written is important to ensure that any edge cases are met, and the program
 fully satisfys the design brief. The plan includes testcases of different inputs to each of the tasks that are abnormal,
