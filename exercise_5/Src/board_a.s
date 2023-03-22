@@ -8,7 +8,7 @@
 #include "exercise_5_defines.s"
 
 .align
-tx_str: .asciz "Hello World!"
+tx_str: .asciz "Helo World!"
 tx_len: .byte 12
 
 .text
@@ -19,7 +19,7 @@ board_a:
 	BL setup_BTTN
 
 	LDR R2, =tx_str
-	B tx_byte
+	B tx_loop
 
 setup_BTTN:
 	@ Enable GPIOE clock
@@ -40,14 +40,22 @@ tx_loop:
 	LDR R2, =tx_str				@ Load pointer to start of transmission string
 	LDR R5, =tx_len				@ Load pointer to transmission length
 	LDR R5, [R5]				@ Load value of transmission length
-	SUB R5, #1					@ To use MI branching condition
+	@SUB R5, #1					@ To use MI branching condition
 
 tx_byte:
 	SUBS R5, #1					@ Decrement transmission length
 	BMI tx_loop					@ If transmission length <0 reload string
 
+	CMP R5, #0
+	BNE not_null
+	LDRB R3, =0x00
+	B encode
+
+not_null:
 	LDRB R3, [R2]  				@ Load value pointed to by R2 into R3
 	LDRB R4, [R2], #1			@ Load value pointed to by R2 into R4 then increment pointer
+
+encode:
 	@ Apply encoding, read from North counter clockwise
 	LSR R4, #6					@ Move MSB to LSB position
 	LSL R3, #2					@ Bit-shift left (set MSB to align with North on board)
@@ -55,16 +63,16 @@ tx_byte:
 
 	LDR R0, =GPIOE
 	STRB R3, [R0, #ODR + 1] 	@ Store char to highbyte of GPIOE_ODR
-	BL transmit
-
-	BL delay					@ Cycle through too many letters on button press otherwise
-
-	LDR R0, =GPIOA
 	B wait_on_button			@ Wait for button press before loading next char
 
 wait_on_button:
-	LDRB R3, [R0, #IDR] 		@ Load lowest byte from GPIOA_IDR
-	ANDS R3, #0x01      		@ Bitmask bit 0 of GPIOA_IDR (byte 0 is user button)
+	BL transmit					@ Transmit repeatedly while waiting on button
+	BL delay					@ Control transmit rate NEEDED?
+
+	LDR R0, =GPIOA
+	LDRB R4, [R0, #IDR] 		@ Load lowest byte from GPIOA_IDR
+	ANDS R4, #0x01      		@ Bitmask bit 0 of GPIOA_IDR (byte 0 is user button)
+
 	BNE tx_byte       			@ If pressed, first bit non-zero hence continue
 	B wait_on_button			@ Otherwise continue waiting on button press
 

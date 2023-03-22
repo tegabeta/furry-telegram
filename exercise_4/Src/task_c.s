@@ -140,23 +140,8 @@ delay_start:
 	STR R1, [R0, TIM_CCR1]		@ Store R1 in address R0 (RCC) + CCR1 (capture/compare register 1 offset)
  								@ ; sets capture/compare 1 value as delay time
 
-	@ Reset the counter (this second reset is useless, and just throws off the accuracy of the delay)
-//	MOV R8, 0x00				@ Load 0 value into R8
-//	STR R8, [R0, TIM_CNT]		@ Store this to R0 (TIM2) + TIM_CNT (actual counter location offset)
-	@ Can be deleted (I [Leon] think)
-
 delay_loop:
-
-	@ Similar method to 4a/4b
-//	LDR R8, [R8]
-//	LDR R8, =delay_time
-
-//	LDR R8, [R0, TIM_CNT]
-//	CMP R8, R1
-	@ Can be deleted (I [Leon] think)
-
 	LDR R6, [R0, TIM_SR]		@ Store TIM_SR flags in R6
-
 	CMP R6, R8					@ Compare flags with 0 value in R8
 
 	BGT delay_set_up			@ If TIM_SR flags raised, reset and check for button input

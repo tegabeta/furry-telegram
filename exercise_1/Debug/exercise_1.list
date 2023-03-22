@@ -5,21 +5,21 @@ Sections:
 Idx Name          Size      VMA       LMA       File off  Algn
   0 .isr_vector   00000194  08000000  08000000  00010000  2**0
                   CONTENTS, ALLOC, LOAD, READONLY, DATA
-  1 .text         00000228  08000194  08000194  00010194  2**2
+  1 .text         0000022c  08000194  08000194  00010194  2**2
                   CONTENTS, ALLOC, LOAD, READONLY, CODE
-  2 .rodata       00000000  080003bc  080003bc  0002003c  2**0
+  2 .rodata       00000000  080003c0  080003c0  0002003c  2**0
                   CONTENTS, ALLOC, LOAD, DATA
-  3 .ARM.extab    00000000  080003bc  080003bc  0002003c  2**0
+  3 .ARM.extab    00000000  080003c0  080003c0  0002003c  2**0
                   CONTENTS
-  4 .ARM          00000000  080003bc  080003bc  0002003c  2**0
+  4 .ARM          00000000  080003c0  080003c0  0002003c  2**0
                   CONTENTS
-  5 .preinit_array 00000000  080003bc  080003bc  0002003c  2**0
+  5 .preinit_array 00000000  080003c0  080003c0  0002003c  2**0
                   CONTENTS, ALLOC, LOAD, DATA
-  6 .init_array   00000004  080003bc  080003bc  000103bc  2**2
+  6 .init_array   00000004  080003c0  080003c0  000103c0  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  7 .fini_array   00000004  080003c0  080003c0  000103c0  2**2
+  7 .fini_array   00000004  080003c4  080003c4  000103c4  2**2
                   CONTENTS, ALLOC, LOAD, DATA
-  8 .data         0000003c  20000000  080003c4  00020000  2**2
+  8 .data         0000003c  20000000  080003c8  00020000  2**2
                   CONTENTS, ALLOC, LOAD, DATA
   9 .ccmram       00000000  10000000  10000000  0002003c  2**0
                   CONTENTS
@@ -39,13 +39,13 @@ Idx Name          Size      VMA       LMA       File off  Algn
                   CONTENTS, READONLY, DEBUGGING, OCTETS
  17 .debug_macro  00000f34  00000000  00000000  00020338  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 18 .debug_line   00000568  00000000  00000000  0002126c  2**0
+ 18 .debug_line   0000056a  00000000  00000000  0002126c  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 19 .debug_str    00003b28  00000000  00000000  000217d4  2**0
+ 19 .debug_str    00003b28  00000000  00000000  000217d6  2**0
                   CONTENTS, READONLY, DEBUGGING, OCTETS
- 20 .comment      00000050  00000000  00000000  000252fc  2**0
+ 20 .comment      00000050  00000000  00000000  000252fe  2**0
                   CONTENTS, READONLY
- 21 .debug_frame  00000058  00000000  00000000  0002534c  2**2
+ 21 .debug_frame  00000058  00000000  00000000  00025350  2**2
                   CONTENTS, READONLY, DEBUGGING, OCTETS
 
 Disassembly of section .text:
@@ -64,7 +64,7 @@ Disassembly of section .text:
  80001aa:	bd10      	pop	{r4, pc}
  80001ac:	2000003c 	.word	0x2000003c
  80001b0:	00000000 	.word	0x00000000
- 80001b4:	080003a4 	.word	0x080003a4
+ 80001b4:	080003a8 	.word	0x080003a8
 
 080001b8 <frame_dummy>:
  80001b8:	b508      	push	{r3, lr}
@@ -76,7 +76,7 @@ Disassembly of section .text:
  80001c6:	bd08      	pop	{r3, pc}
  80001c8:	00000000 	.word	0x00000000
  80001cc:	20000040 	.word	0x20000040
- 80001d0:	080003a4 	.word	0x080003a4
+ 80001d0:	080003a8 	.word	0x080003a8
 
 080001d4 <task_a>:
 .equ LOWER,	1
@@ -184,122 +184,123 @@ string: .asciz " --- AEIQqOUj!wh??:"
 
 task_b:
 	LDR R0, =string     @ Load string pointer into R0
- 800021c:	4816      	ldr	r0, [pc, #88]	; (8000278 <done+0x2>)
+ 800021c:	4816      	ldr	r0, [pc, #88]	; (8000278 <done>)
+	CMP R1, R1				@ Junk line for breakpoint
+ 800021e:	4289      	cmp	r1, r1
 
-0800021e <loop>:
+08000220 <loop>:
 
 loop:
 	LDRB R1, [R0], #1  	@ Load value pointed to by R0 into R1 then increment pointer
- 800021e:	f810 1b01 	ldrb.w	r1, [r0], #1
+ 8000220:	f810 1b01 	ldrb.w	r1, [r0], #1
 
 	CMP R1, 0x00    	@ Check if null terminator reached
- 8000222:	2900      	cmp	r1, #0
+ 8000224:	2900      	cmp	r1, #0
 	BEQ done       		@ If null terminator reached, end program
- 8000224:	d027      	beq.n	8000276 <done>
+ 8000226:	d027      	beq.n	8000278 <done>
 
 	BL char_is_alpha  	@ Check char in R1 is alphabetical, EQ=1 if yes
- 8000226:	f000 f818 	bl	800025a <char_is_alpha>
+ 8000228:	f000 f818 	bl	800025c <char_is_alpha>
 	BNE loop     		@ If not alphabetical, restart loop (next char)
- 800022a:	d1f8      	bne.n	800021e <loop>
+ 800022c:	d1f8      	bne.n	8000220 <loop>
 
 	@ REQ: make each vowel lower case, and each consonant into upper case
 	CMP R1,	0x41		@ Check if char is ascii uppercase vowel A
- 800022c:	2941      	cmp	r1, #65	; 0x41
+ 800022e:	2941      	cmp	r1, #65	; 0x41
 	BEQ decapitalise	@ If case is met, make letter lower case and store
- 800022e:	d00c      	beq.n	800024a <decapitalise>
+ 8000230:	d00c      	beq.n	800024c <decapitalise>
 
 	CMP R1, 0x45		@ Check if char is ascii uppercase vowel E
- 8000230:	2945      	cmp	r1, #69	; 0x45
+ 8000232:	2945      	cmp	r1, #69	; 0x45
 	BEQ decapitalise	@ If case is met, make letter lower case and store
- 8000232:	d00a      	beq.n	800024a <decapitalise>
+ 8000234:	d00a      	beq.n	800024c <decapitalise>
 
 	CMP R1, 0x49		@ Check if char is ascii uppercase vowel I
- 8000234:	2949      	cmp	r1, #73	; 0x49
+ 8000236:	2949      	cmp	r1, #73	; 0x49
 	BEQ decapitalise	@ If case is met, make letter lower case and store
- 8000236:	d008      	beq.n	800024a <decapitalise>
+ 8000238:	d008      	beq.n	800024c <decapitalise>
 
 	CMP R1, 0x4F		@ Check if char is ascii uppercase vowel O
- 8000238:	294f      	cmp	r1, #79	; 0x4f
+ 800023a:	294f      	cmp	r1, #79	; 0x4f
 	BEQ decapitalise	@ If case is met, make letter lower case and store
- 800023a:	d006      	beq.n	800024a <decapitalise>
+ 800023c:	d006      	beq.n	800024c <decapitalise>
 
 	CMP R1, 0x55		@ Check if char is ascii uppercase vowel U
- 800023c:	2955      	cmp	r1, #85	; 0x55
+ 800023e:	2955      	cmp	r1, #85	; 0x55
 	BEQ decapitalise	@ If case is met, make letter lower case and store
- 800023e:	d004      	beq.n	800024a <decapitalise>
+ 8000240:	d004      	beq.n	800024c <decapitalise>
 
 	AND R1,0b11011111	@ Set 3rd MSB to 0; set upper-case, this case is only met for consonant
- 8000240:	f001 01df 	and.w	r1, r1, #223	; 0xdf
+ 8000242:	f001 01df 	and.w	r1, r1, #223	; 0xdf
 	STRB R1,[R0, #-1]	@ Load char back into array
- 8000244:	f800 1c01 	strb.w	r1, [r0, #-1]
+ 8000246:	f800 1c01 	strb.w	r1, [r0, #-1]
 
 	B loop				@ Restart loop (next char)
- 8000248:	e7e9      	b.n	800021e <loop>
+ 800024a:	e7e9      	b.n	8000220 <loop>
 
-0800024a <decapitalise>:
+0800024c <decapitalise>:
 
 
 decapitalise:
 	ORR R1,0b00100000 	@ Set 3rd MSB to 1; set lower-case
- 800024a:	f041 0120 	orr.w	r1, r1, #32
+ 800024c:	f041 0120 	orr.w	r1, r1, #32
 	STRB R1,[R0, #-1]	@ Store lower case letter
- 800024e:	f800 1c01 	strb.w	r1, [r0, #-1]
+ 8000250:	f800 1c01 	strb.w	r1, [r0, #-1]
 
 	BL loop 			@ Restart loop once letter is capitalised and stored
- 8000252:	f7ff ffe4 	bl	800021e <loop>
+ 8000254:	f7ff ffe4 	bl	8000220 <loop>
 
 	CMP R1,R1			@ Exit function and begin next char
- 8000256:	4289      	cmp	r1, r1
+ 8000258:	4289      	cmp	r1, r1
 	BX LR
- 8000258:	4770      	bx	lr
+ 800025a:	4770      	bx	lr
 
-0800025a <char_is_alpha>:
+0800025c <char_is_alpha>:
 
 char_is_alpha: 			@ Sets EQ=1 if R1 alphabetical
 	CMP R1,#96  		@ Check R1 >= a
- 800025a:	2960      	cmp	r1, #96	; 0x60
+ 800025c:	2960      	cmp	r1, #96	; 0x60
 	BMI check_uppercase @ Case R1 < a -> not lowercase, check if uppercase
- 800025c:	d403      	bmi.n	8000266 <check_uppercase>
+ 800025e:	d403      	bmi.n	8000268 <check_uppercase>
 
 	CMP R1,#123 		@ Check R1 <= z
- 800025e:	297b      	cmp	r1, #123	; 0x7b
+ 8000260:	297b      	cmp	r1, #123	; 0x7b
 	BPL check_uppercase @ Case R1 > z -> not lowercase, check if uppercase
- 8000260:	d501      	bpl.n	8000266 <check_uppercase>
+ 8000262:	d501      	bpl.n	8000268 <check_uppercase>
 
 	CMP R1,R1			@ Passed lowercase checks, set EQ=1 and return
- 8000262:	4289      	cmp	r1, r1
+ 8000264:	4289      	cmp	r1, r1
 	BX LR
- 8000264:	4770      	bx	lr
+ 8000266:	4770      	bx	lr
 
-08000266 <check_uppercase>:
+08000268 <check_uppercase>:
 
 check_uppercase:
 
 	CMP R1,#64  		@ Check R1 >= A
- 8000266:	2940      	cmp	r1, #64	; 0x40
+ 8000268:	2940      	cmp	r1, #64	; 0x40
 	BMI not_alpha		@ Case R1 < A -> not lowercae or uppcase, set NE=1
- 8000268:	d403      	bmi.n	8000272 <not_alpha>
+ 800026a:	d403      	bmi.n	8000274 <not_alpha>
 
 	CMP R1,#91  		@ Check R1 <= Z
- 800026a:	295b      	cmp	r1, #91	; 0x5b
+ 800026c:	295b      	cmp	r1, #91	; 0x5b
 	BPL not_alpha 		@ Case R1 > Z -> not lowercae or uppcase, set NE=1
- 800026c:	d501      	bpl.n	8000272 <not_alpha>
+ 800026e:	d501      	bpl.n	8000274 <not_alpha>
 
 	CMP R1,R1			@ Passed uppercase checks, set EQ=1 and return
- 800026e:	4289      	cmp	r1, r1
+ 8000270:	4289      	cmp	r1, r1
 	BX LR
- 8000270:	4770      	bx	lr
+ 8000272:	4770      	bx	lr
 
-08000272 <not_alpha>:
+08000274 <not_alpha>:
 
 not_alpha:
 	CMP R0,R1			@ Case not alphabetical set NE=1, always sets NE cannot be equal as R0 references R1
- 8000272:	4288      	cmp	r0, r1
+ 8000274:	4288      	cmp	r0, r1
   	BX LR
- 8000274:	4770      	bx	lr
+ 8000276:	4770      	bx	lr
 
-08000276 <done>:
- 8000276:	0000      	.short	0x0000
+08000278 <done>:
 	LDR R0, =string     @ Load string pointer into R0
  8000278:	20000010 	.word	0x20000010
 
@@ -310,312 +311,315 @@ string: .asciz " --- elMO.w0rld ON Tv"
 
 task_c:
 	LDR R0, =string     	@ Load string pointer into R0
- 800027c:	481c      	ldr	r0, [pc, #112]	; (80002f0 <done+0x2>)
+ 800027c:	481d      	ldr	r0, [pc, #116]	; (80002f4 <done+0x4>)
+	CMP R1, R1				@ Junk line for breakpoint
+ 800027e:	4289      	cmp	r1, r1
 
-0800027e <loop>:
+08000280 <loop>:
 
 loop:
 	LDRB R1, [R0], #1  		@ Load value pointed to by R0 into R1 then increment pointer
- 800027e:	f810 1b01 	ldrb.w	r1, [r0], #1
+ 8000280:	f810 1b01 	ldrb.w	r1, [r0], #1
 
 	CMP R1, 0x00    		@ Check if null terminator reached
- 8000282:	2900      	cmp	r1, #0
+ 8000284:	2900      	cmp	r1, #0
 	BEQ done       			@ If null terminator reached, end program
- 8000284:	d033      	beq.n	80002ee <done>
+ 8000286:	d033      	beq.n	80002f0 <done>
 
 	@ REQ: Convert the first valid ASCII letter to uppercase after a ‘full stop’.
 	CMP R1, 0x2E    		@ Check if period reached
- 8000286:	292e      	cmp	r1, #46	; 0x2e
+ 8000288:	292e      	cmp	r1, #46	; 0x2e
 	BEQ period_check		@ If period reached, update period_check = 1
- 8000288:	d01c      	beq.n	80002c4 <period_check>
+ 800028a:	d01c      	beq.n	80002c6 <period_check>
 
 	CMP R2, #1	  	 		@ Check if period_check = 1
- 800028a:	2a01      	cmp	r2, #1
+ 800028c:	2a01      	cmp	r2, #1
 	BEQ capitalise_reset	@ If = 1, update capitalise flag, R3, = 0
- 800028c:	d024      	beq.n	80002d8 <capitalise_reset>
+ 800028e:	d024      	beq.n	80002da <capitalise_reset>
 
 	BL char_is_alpha  		@ Check char in R1 is alphabetical, EQ=1 if yes
- 800028e:	f000 f80b 	bl	80002a8 <char_is_alpha>
+ 8000290:	f000 f80b 	bl	80002aa <char_is_alpha>
 	BNE loop     			@ If not alphabetical, restart loop (next char)
- 8000292:	d1f4      	bne.n	800027e <loop>
+ 8000294:	d1f4      	bne.n	8000280 <loop>
 
 	CMP R3, #1				@ Check capitalise = 1
- 8000294:	2b01      	cmp	r3, #1
+ 8000296:	2b01      	cmp	r3, #1
 	BNE capitalise			@ If not = 1, capitalise letter
- 8000296:	d118      	bne.n	80002ca <capitalise>
+ 8000298:	d118      	bne.n	80002cc <capitalise>
 
 	BL check_uppercase		@ Check if char is uppercase, EQ=1 if yes
- 8000298:	f000 f80c 	bl	80002b4 <check_uppercase>
+ 800029a:	f000 f80c 	bl	80002b6 <check_uppercase>
 	BNE loop				@ If not uppercase, restart loop (next char)
- 800029c:	d1ef      	bne.n	800027e <loop>
+ 800029e:	d1ef      	bne.n	8000280 <loop>
 
 	@ REQ:  All other characters should be converted to lower case.
 	EOR R1,0b00100000 		@ Else, set 3rd MSB to 1; set lower-case
- 800029e:	f081 0120 	eor.w	r1, r1, #32
+ 80002a0:	f081 0120 	eor.w	r1, r1, #32
 	STRB R1,[R0,#-1]		@ Store lower case letter
- 80002a2:	f800 1c01 	strb.w	r1, [r0, #-1]
+ 80002a4:	f800 1c01 	strb.w	r1, [r0, #-1]
 
 	B loop					@ Restart loop (next char)
- 80002a6:	e7ea      	b.n	800027e <loop>
+ 80002a8:	e7ea      	b.n	8000280 <loop>
 
-080002a8 <char_is_alpha>:
+080002aa <char_is_alpha>:
 
 char_is_alpha: 				@ Sets EQ=1 if R1 alphabetical
 	CMP R1, #96  			@ Check R1 >= a
- 80002a8:	2960      	cmp	r1, #96	; 0x60
+ 80002aa:	2960      	cmp	r1, #96	; 0x60
 	BMI check_uppercase 	@ Case R1 < a -> not lowercase, check if uppercase
- 80002aa:	d403      	bmi.n	80002b4 <check_uppercase>
+ 80002ac:	d403      	bmi.n	80002b6 <check_uppercase>
 
 	CMP R1, #123 			@ Check R1 <= z
- 80002ac:	297b      	cmp	r1, #123	; 0x7b
+ 80002ae:	297b      	cmp	r1, #123	; 0x7b
 	BPL check_uppercase 	@ Case R1 > z -> not lowercase, check if uppercase
- 80002ae:	d501      	bpl.n	80002b4 <check_uppercase>
+ 80002b0:	d501      	bpl.n	80002b6 <check_uppercase>
 
 	CMP R1, R1				@ Passed lowercase checks, set EQ=1 and return
- 80002b0:	4289      	cmp	r1, r1
+ 80002b2:	4289      	cmp	r1, r1
 	BX LR
- 80002b2:	4770      	bx	lr
+ 80002b4:	4770      	bx	lr
 
-080002b4 <check_uppercase>:
+080002b6 <check_uppercase>:
 
 check_uppercase:
 	CMP R1, #64  			@ Check R1 >= A
- 80002b4:	2940      	cmp	r1, #64	; 0x40
+ 80002b6:	2940      	cmp	r1, #64	; 0x40
 	BMI not_alpha			@ Case R1 < A -> not lowercae or uppcase, set NE=1
- 80002b6:	d403      	bmi.n	80002c0 <not_alpha>
+ 80002b8:	d403      	bmi.n	80002c2 <not_alpha>
 
 	CMP R1, #91  			@ Check R1 <= Z
- 80002b8:	295b      	cmp	r1, #91	; 0x5b
+ 80002ba:	295b      	cmp	r1, #91	; 0x5b
 	BPL not_alpha 			@ Case R1 > Z -> not lowercae or uppcase, set NE=1
- 80002ba:	d501      	bpl.n	80002c0 <not_alpha>
+ 80002bc:	d501      	bpl.n	80002c2 <not_alpha>
 
 	CMP R1, R1				@ Passed uppercase checks, set EQ=1 and return
- 80002bc:	4289      	cmp	r1, r1
+ 80002be:	4289      	cmp	r1, r1
 	BX LR
- 80002be:	4770      	bx	lr
+ 80002c0:	4770      	bx	lr
 
-080002c0 <not_alpha>:
+080002c2 <not_alpha>:
 
 not_alpha:
 	CMP R0, R1				@ Case not alphabetical set NE=1, always sets NE cannot be equal as R0 references R1
- 80002c0:	4288      	cmp	r0, r1
+ 80002c2:	4288      	cmp	r0, r1
   	BX LR
- 80002c2:	4770      	bx	lr
+ 80002c4:	4770      	bx	lr
 
-080002c4 <period_check>:
+080002c6 <period_check>:
 
 period_check:
 	LDR R2, =1				@ Set R2 = 1; flag that period has been seen
- 80002c4:	f04f 0201 	mov.w	r2, #1
+ 80002c6:	f04f 0201 	mov.w	r2, #1
 	B loop					@ Restart loop (next char)
- 80002c8:	e7d9      	b.n	800027e <loop>
+ 80002ca:	e7d9      	b.n	8000280 <loop>
 
-080002ca <capitalise>:
+080002cc <capitalise>:
 
 capitalise:
 	AND R1, 0b11011111		@ Else, 3rd MSB to 0; set upper-case
- 80002ca:	f001 01df 	and.w	r1, r1, #223	; 0xdf
+ 80002cc:	f001 01df 	and.w	r1, r1, #223	; 0xdf
 	STRB R1, [R0, #-1]		@ Load char back into array
- 80002ce:	f800 1c01 	strb.w	r1, [r0, #-1]
+ 80002d0:	f800 1c01 	strb.w	r1, [r0, #-1]
 	LDR R3, =1				@ Set R3 = 1; flag that the first letter has been capilatised
- 80002d2:	f04f 0301 	mov.w	r3, #1
+ 80002d4:	f04f 0301 	mov.w	r3, #1
 	B loop					@ Restart loop (next char)
- 80002d6:	e7d2      	b.n	800027e <loop>
+ 80002d8:	e7d2      	b.n	8000280 <loop>
 
-080002d8 <capitalise_reset>:
+080002da <capitalise_reset>:
 
 capitalise_reset:
  	LDR R3, =0
- 80002d8:	f04f 0300 	mov.w	r3, #0
+ 80002da:	f04f 0300 	mov.w	r3, #0
  	AND R1, 0b11011111		@ Else, 3rd MSB to 0; set upper-case
- 80002dc:	f001 01df 	and.w	r1, r1, #223	; 0xdf
+ 80002de:	f001 01df 	and.w	r1, r1, #223	; 0xdf
 	STRB R1,[R0, #-1]		@ Load char back into array
- 80002e0:	f800 1c01 	strb.w	r1, [r0, #-1]
+ 80002e2:	f800 1c01 	strb.w	r1, [r0, #-1]
 	LDR R3, =1				@ Set R3 = 1; flag that the first letter has been capilatised
- 80002e4:	f04f 0301 	mov.w	r3, #1
+ 80002e6:	f04f 0301 	mov.w	r3, #1
 	LDR R2, =0				@ Set R2 = 0; reset period_check
- 80002e8:	f04f 0200 	mov.w	r2, #0
+ 80002ea:	f04f 0200 	mov.w	r2, #0
 	B loop					@ Restart loop (next char)
- 80002ec:	e7c7      	b.n	800027e <loop>
+ 80002ee:	e7c7      	b.n	8000280 <loop>
 
-080002ee <done>:
+080002f0 <done>:
 
 done:
-	CMP R1, R1				@ Just for breakpoint
- 80002ee:	4289      	cmp	r1, r1
+	CMP R1, R1				@ Junk line for breakpoint
+ 80002f0:	4289      	cmp	r1, r1
+ 80002f2:	0000      	.short	0x0000
 	LDR R0, =string     	@ Load string pointer into R0
- 80002f0:	20000024 	.word	0x20000024
+ 80002f4:	20000024 	.word	0x20000024
 
-080002f4 <main>:
+080002f8 <main>:
 extern void task_a ();
 extern void task_b ();
 extern void task_c ();
 
 int main(void)
 {
- 80002f4:	b580      	push	{r7, lr}
- 80002f6:	af00      	add	r7, sp, #0
+ 80002f8:	b580      	push	{r7, lr}
+ 80002fa:	af00      	add	r7, sp, #0
 	task_a ();
- 80002f8:	f7ff ff6c 	bl	80001d4 <task_a>
+ 80002fc:	f7ff ff6a 	bl	80001d4 <task_a>
 	task_b ();
- 80002fc:	f7ff ff8e 	bl	800021c <task_b>
+ 8000300:	f7ff ff8c 	bl	800021c <task_b>
 	task_c ();
- 8000300:	f7ff ffbc 	bl	800027c <task_c>
+ 8000304:	f7ff ffba 	bl	800027c <task_c>
     /* Loop forever */
 	for(;;);
- 8000304:	e7fe      	b.n	8000304 <main+0x10>
+ 8000308:	e7fe      	b.n	8000308 <main+0x10>
 	...
 
-08000308 <Reset_Handler>:
+0800030c <Reset_Handler>:
 
   .section .text.Reset_Handler
   .weak Reset_Handler
   .type Reset_Handler, %function
 Reset_Handler:
   ldr   r0, =_estack
- 8000308:	480d      	ldr	r0, [pc, #52]	; (8000340 <LoopForever+0x2>)
+ 800030c:	480d      	ldr	r0, [pc, #52]	; (8000344 <LoopForever+0x2>)
   mov   sp, r0          /* set stack pointer */
- 800030a:	4685      	mov	sp, r0
+ 800030e:	4685      	mov	sp, r0
 /* Call the clock system initialization function.*/
   bl  SystemInit
- 800030c:	f3af 8000 	nop.w
+ 8000310:	f3af 8000 	nop.w
 
 /* Copy the data segment initializers from flash to SRAM */
   ldr r0, =_sdata
- 8000310:	480c      	ldr	r0, [pc, #48]	; (8000344 <LoopForever+0x6>)
+ 8000314:	480c      	ldr	r0, [pc, #48]	; (8000348 <LoopForever+0x6>)
   ldr r1, =_edata
- 8000312:	490d      	ldr	r1, [pc, #52]	; (8000348 <LoopForever+0xa>)
+ 8000316:	490d      	ldr	r1, [pc, #52]	; (800034c <LoopForever+0xa>)
   ldr r2, =_sidata
- 8000314:	4a0d      	ldr	r2, [pc, #52]	; (800034c <LoopForever+0xe>)
+ 8000318:	4a0d      	ldr	r2, [pc, #52]	; (8000350 <LoopForever+0xe>)
   movs r3, #0
- 8000316:	2300      	movs	r3, #0
+ 800031a:	2300      	movs	r3, #0
   b LoopCopyDataInit
- 8000318:	e002      	b.n	8000320 <LoopCopyDataInit>
+ 800031c:	e002      	b.n	8000324 <LoopCopyDataInit>
 
-0800031a <CopyDataInit>:
+0800031e <CopyDataInit>:
 
 CopyDataInit:
   ldr r4, [r2, r3]
- 800031a:	58d4      	ldr	r4, [r2, r3]
+ 800031e:	58d4      	ldr	r4, [r2, r3]
   str r4, [r0, r3]
- 800031c:	50c4      	str	r4, [r0, r3]
+ 8000320:	50c4      	str	r4, [r0, r3]
   adds r3, r3, #4
- 800031e:	3304      	adds	r3, #4
+ 8000322:	3304      	adds	r3, #4
 
-08000320 <LoopCopyDataInit>:
+08000324 <LoopCopyDataInit>:
 
 LoopCopyDataInit:
   adds r4, r0, r3
- 8000320:	18c4      	adds	r4, r0, r3
+ 8000324:	18c4      	adds	r4, r0, r3
   cmp r4, r1
- 8000322:	428c      	cmp	r4, r1
+ 8000326:	428c      	cmp	r4, r1
   bcc CopyDataInit
- 8000324:	d3f9      	bcc.n	800031a <CopyDataInit>
+ 8000328:	d3f9      	bcc.n	800031e <CopyDataInit>
 
 /* Zero fill the bss segment. */
   ldr r2, =_sbss
- 8000326:	4a0a      	ldr	r2, [pc, #40]	; (8000350 <LoopForever+0x12>)
+ 800032a:	4a0a      	ldr	r2, [pc, #40]	; (8000354 <LoopForever+0x12>)
   ldr r4, =_ebss
- 8000328:	4c0a      	ldr	r4, [pc, #40]	; (8000354 <LoopForever+0x16>)
+ 800032c:	4c0a      	ldr	r4, [pc, #40]	; (8000358 <LoopForever+0x16>)
   movs r3, #0
- 800032a:	2300      	movs	r3, #0
+ 800032e:	2300      	movs	r3, #0
   b LoopFillZerobss
- 800032c:	e001      	b.n	8000332 <LoopFillZerobss>
+ 8000330:	e001      	b.n	8000336 <LoopFillZerobss>
 
-0800032e <FillZerobss>:
+08000332 <FillZerobss>:
 
 FillZerobss:
   str  r3, [r2]
- 800032e:	6013      	str	r3, [r2, #0]
+ 8000332:	6013      	str	r3, [r2, #0]
   adds r2, r2, #4
- 8000330:	3204      	adds	r2, #4
+ 8000334:	3204      	adds	r2, #4
 
-08000332 <LoopFillZerobss>:
+08000336 <LoopFillZerobss>:
 
 LoopFillZerobss:
   cmp r2, r4
- 8000332:	42a2      	cmp	r2, r4
+ 8000336:	42a2      	cmp	r2, r4
   bcc FillZerobss
- 8000334:	d3fb      	bcc.n	800032e <FillZerobss>
+ 8000338:	d3fb      	bcc.n	8000332 <FillZerobss>
 
 /* Call static constructors */
   bl __libc_init_array
- 8000336:	f000 f811 	bl	800035c <__libc_init_array>
+ 800033a:	f000 f811 	bl	8000360 <__libc_init_array>
 /* Call the application's entry point.*/
   bl main
- 800033a:	f7ff ffdb 	bl	80002f4 <main>
+ 800033e:	f7ff ffdb 	bl	80002f8 <main>
 
-0800033e <LoopForever>:
+08000342 <LoopForever>:
 
 LoopForever:
   b LoopForever
- 800033e:	e7fe      	b.n	800033e <LoopForever>
+ 8000342:	e7fe      	b.n	8000342 <LoopForever>
   ldr   r0, =_estack
- 8000340:	2000a000 	.word	0x2000a000
+ 8000344:	2000a000 	.word	0x2000a000
   ldr r0, =_sdata
- 8000344:	20000000 	.word	0x20000000
+ 8000348:	20000000 	.word	0x20000000
   ldr r1, =_edata
- 8000348:	2000003c 	.word	0x2000003c
+ 800034c:	2000003c 	.word	0x2000003c
   ldr r2, =_sidata
- 800034c:	080003c4 	.word	0x080003c4
+ 8000350:	080003c8 	.word	0x080003c8
   ldr r2, =_sbss
- 8000350:	2000003c 	.word	0x2000003c
+ 8000354:	2000003c 	.word	0x2000003c
   ldr r4, =_ebss
- 8000354:	20000058 	.word	0x20000058
+ 8000358:	20000058 	.word	0x20000058
 
-08000358 <ADC1_2_IRQHandler>:
+0800035c <ADC1_2_IRQHandler>:
  * @retval : None
 */
   .section .text.Default_Handler,"ax",%progbits
 Default_Handler:
 Infinite_Loop:
   b Infinite_Loop
- 8000358:	e7fe      	b.n	8000358 <ADC1_2_IRQHandler>
+ 800035c:	e7fe      	b.n	800035c <ADC1_2_IRQHandler>
 	...
 
-0800035c <__libc_init_array>:
- 800035c:	b570      	push	{r4, r5, r6, lr}
- 800035e:	4d0d      	ldr	r5, [pc, #52]	; (8000394 <__libc_init_array+0x38>)
- 8000360:	4c0d      	ldr	r4, [pc, #52]	; (8000398 <__libc_init_array+0x3c>)
- 8000362:	1b64      	subs	r4, r4, r5
- 8000364:	10a4      	asrs	r4, r4, #2
- 8000366:	2600      	movs	r6, #0
- 8000368:	42a6      	cmp	r6, r4
- 800036a:	d109      	bne.n	8000380 <__libc_init_array+0x24>
- 800036c:	4d0b      	ldr	r5, [pc, #44]	; (800039c <__libc_init_array+0x40>)
- 800036e:	4c0c      	ldr	r4, [pc, #48]	; (80003a0 <__libc_init_array+0x44>)
- 8000370:	f000 f818 	bl	80003a4 <_init>
- 8000374:	1b64      	subs	r4, r4, r5
- 8000376:	10a4      	asrs	r4, r4, #2
- 8000378:	2600      	movs	r6, #0
- 800037a:	42a6      	cmp	r6, r4
- 800037c:	d105      	bne.n	800038a <__libc_init_array+0x2e>
- 800037e:	bd70      	pop	{r4, r5, r6, pc}
- 8000380:	f855 3b04 	ldr.w	r3, [r5], #4
- 8000384:	4798      	blx	r3
- 8000386:	3601      	adds	r6, #1
- 8000388:	e7ee      	b.n	8000368 <__libc_init_array+0xc>
- 800038a:	f855 3b04 	ldr.w	r3, [r5], #4
- 800038e:	4798      	blx	r3
- 8000390:	3601      	adds	r6, #1
- 8000392:	e7f2      	b.n	800037a <__libc_init_array+0x1e>
- 8000394:	080003bc 	.word	0x080003bc
- 8000398:	080003bc 	.word	0x080003bc
- 800039c:	080003bc 	.word	0x080003bc
+08000360 <__libc_init_array>:
+ 8000360:	b570      	push	{r4, r5, r6, lr}
+ 8000362:	4d0d      	ldr	r5, [pc, #52]	; (8000398 <__libc_init_array+0x38>)
+ 8000364:	4c0d      	ldr	r4, [pc, #52]	; (800039c <__libc_init_array+0x3c>)
+ 8000366:	1b64      	subs	r4, r4, r5
+ 8000368:	10a4      	asrs	r4, r4, #2
+ 800036a:	2600      	movs	r6, #0
+ 800036c:	42a6      	cmp	r6, r4
+ 800036e:	d109      	bne.n	8000384 <__libc_init_array+0x24>
+ 8000370:	4d0b      	ldr	r5, [pc, #44]	; (80003a0 <__libc_init_array+0x40>)
+ 8000372:	4c0c      	ldr	r4, [pc, #48]	; (80003a4 <__libc_init_array+0x44>)
+ 8000374:	f000 f818 	bl	80003a8 <_init>
+ 8000378:	1b64      	subs	r4, r4, r5
+ 800037a:	10a4      	asrs	r4, r4, #2
+ 800037c:	2600      	movs	r6, #0
+ 800037e:	42a6      	cmp	r6, r4
+ 8000380:	d105      	bne.n	800038e <__libc_init_array+0x2e>
+ 8000382:	bd70      	pop	{r4, r5, r6, pc}
+ 8000384:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000388:	4798      	blx	r3
+ 800038a:	3601      	adds	r6, #1
+ 800038c:	e7ee      	b.n	800036c <__libc_init_array+0xc>
+ 800038e:	f855 3b04 	ldr.w	r3, [r5], #4
+ 8000392:	4798      	blx	r3
+ 8000394:	3601      	adds	r6, #1
+ 8000396:	e7f2      	b.n	800037e <__libc_init_array+0x1e>
+ 8000398:	080003c0 	.word	0x080003c0
+ 800039c:	080003c0 	.word	0x080003c0
  80003a0:	080003c0 	.word	0x080003c0
+ 80003a4:	080003c4 	.word	0x080003c4
 
-080003a4 <_init>:
- 80003a4:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
- 80003a6:	bf00      	nop
- 80003a8:	bcf8      	pop	{r3, r4, r5, r6, r7}
- 80003aa:	bc08      	pop	{r3}
- 80003ac:	469e      	mov	lr, r3
- 80003ae:	4770      	bx	lr
+080003a8 <_init>:
+ 80003a8:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80003aa:	bf00      	nop
+ 80003ac:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80003ae:	bc08      	pop	{r3}
+ 80003b0:	469e      	mov	lr, r3
+ 80003b2:	4770      	bx	lr
 
-080003b0 <_fini>:
- 80003b0:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
- 80003b2:	bf00      	nop
- 80003b4:	bcf8      	pop	{r3, r4, r5, r6, r7}
- 80003b6:	bc08      	pop	{r3}
- 80003b8:	469e      	mov	lr, r3
- 80003ba:	4770      	bx	lr
+080003b4 <_fini>:
+ 80003b4:	b5f8      	push	{r3, r4, r5, r6, r7, lr}
+ 80003b6:	bf00      	nop
+ 80003b8:	bcf8      	pop	{r3, r4, r5, r6, r7}
+ 80003ba:	bc08      	pop	{r3}
+ 80003bc:	469e      	mov	lr, r3
+ 80003be:	4770      	bx	lr
