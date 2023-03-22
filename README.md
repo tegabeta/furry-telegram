@@ -235,9 +235,11 @@ To consistently manage all variables, the `definitions2.s` file is imported into
 <br>
 
 *Task A*
+- Please note, this code is in task_a2.s, not in task_a.s
 - Task A follows the common initialisation process outlined above in the `task_c` function, and then the `delay_set_up` and `delay_button_check` functions. Once the button is pressed, the `delay_start` function resets the counter and starts the delay, with `delay_loop` polling the counter address, comparing it to the set delay time. Once the counter surpases the delay time, it loops back to `delay_button_check` function to wait to start the delay again.
 
 *Task B*
+- Please note, this code is in task_a2.s, not in task_a.s
 - Task B follows the exact same process as Task A, but includes an LED initialisation to demonstrate that the code functions properly. This is done by enabling the LEDs between steps 9. and 10. above. Once the `delay_start` function resets the counter and starts the delay with `delay_loop` polling the counter address, the LED pattern is inverted to reflect that the delay has started. When it loops back to `delay_button_check` function to wait to start the delay again, the LEDs are re-inverted to reflect that the delay has ended.
 
 *Task C*
