@@ -232,6 +232,12 @@ functions `setup_UART4_tx`,  `setup_UART5_rx` and `setup_LEDS`. Once this is don
 store the read char into the LED register, additionally before the next char is loaded, the `delay` function is run. This function delays the tx by a variable amount of time specified by **FINISH**  
 
 *Board C*
-- Finally, Board C initialises LED's the UART4 read with the `UART4_rx` and `setup_LED` functions, then simply runs the `rx_loop` which does the same checks as performed in the other tasks, and saves the read char into the LED register for it to be displayed
+- Finally, Board C initialises LED's the UART4 read with the `UART4_rx` and `setup_LED` functions, then simply runs the `rx_loop` which does the same checks as performed in the other tasks, and saves the read char into the LED register for it to be displayed.
 
 _Testing Process_
+- Exercise 5 was compliled almost completely out of code that had been externally tested in the other exercises, additionally the code used was designed to be
+sufficiently modular so it could be collated to put together this exercise. As a result, most of the testing process were integration testing. Before testing for 
+functionality between all three boards, we planned to test the transmission between board A -> B and board B -> C with the delay. Additionally, the delay was 
+tested at its upper and lower bounds. Finally the system was put together and tested as one product, this included ensuring the same message was transmitted to 
+each board, transmission still worked when data was inputted before the delay on board 2 was finished, and transmission stoped when the null char was transmitted. 
+These tests were important in ensuring we were able to outline all functionality of the code, and meet the specifications.
