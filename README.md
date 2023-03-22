@@ -58,6 +58,8 @@ using the same processas in task A.
 4. View 0x20000000 in ASCII encoding
 5. Enjoy converted strings
 
+<br>
+
 *Testing processes*
 - A premade plan for testing before the code is written is important to ensure that any edge cases are met, and the program
 fully satisfys the design brief. The plan includes testcases of different inputs to each of the tasks that are abnormal,
@@ -92,15 +94,30 @@ can be used to display information
 4. Bits are shifted based on `CCW` variable. If `0` shifted left for CW, `1` shifted right for CCW. Shifting occurs with 'wrap around' (eg 0b1100 'left-shifted' to 0b1001) to 'loop' bits to the beginning to achieve the rotation effect
 5. Delay before next bitshift for demonstration purposes (so LED changes occur at a noticable rate) in `delay`
 
+*Task A Instructions:*
+1. Input desired rotation direction by setting CCW rotation enable bit to 0 or 1 in `CCW`
+2. Input desired number of LEDs to rotate as a hex value in `LED_NUM`
+3. Run program, and enjoy rotating LEDS
+
 *Task B*
 - Task B follows the same intialisation of the clock and LED pins as done in task A. Following this, After this, the binary reading CCW from N 
 on the STM, the LEDs represent the ASCII encoding of the character in binary (achieved with left-bitshift with wrapping). This method ensures
 every char will have a unique LED pattern.
 
+*Task B Instructions:*
+1. Input desired character into `CHAR` variable in hex encoding
+2. Run program, read encoded character from North bit counter-clockwise
+
 *Task C*
 - Task C follows a very similar method to task B although for this application, begining with the same initialisation, although the user input button is also
 initiated by setting PA0 to input mode.The program then loops through a string which contains every letter in the alphabet, with the user input button
 causing the loop to iterate. Additionally the program checks if it is at the end of the string on each iteration, if so it will recycle back to the begining.
+
+*Task C Instructions:*
+1. Input desired string into `string` variable
+2. Run program, read each encoded character from North bit counter-clockwise
+3. Press button for next character
+
 <br>
 
 *Testing Processes*
